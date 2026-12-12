@@ -1,0 +1,6 @@
+{
+  "name": "泡泡的萌宠动物园",
+  "description": "与泡泡一起探索萌宠动物园，通过温柔正确的互动顺序和马儿、孔雀成为最好的朋友。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
