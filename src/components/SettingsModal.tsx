@@ -30,8 +30,8 @@ export function SettingsModal({
       aria-modal="true"
       aria-label="游戏设置"
     >
-      <div className="w-full max-w-md overflow-hidden rounded-3xl border border-amber-900/15 bg-[#fffdf7] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-emerald-900/10 px-6 py-4">
+      <div className="flex max-h-[90%] w-full max-w-md flex-col overflow-hidden rounded-3xl border border-amber-900/15 bg-[#fffdf7] shadow-2xl">
+        <div className="flex shrink-0 items-center justify-between border-b border-emerald-900/10 px-6 py-4">
           <h2 className="font-display text-xl font-bold text-emerald-950">游戏设置</h2>
           <button
             type="button"
@@ -43,7 +43,7 @@ export function SettingsModal({
           </button>
         </div>
 
-        <div className="space-y-5 p-6">
+        <div className="flex-1 space-y-5 overflow-y-auto p-6">
           {/* BGM Toggle */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">

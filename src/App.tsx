@@ -25,6 +25,7 @@ import {
   type GameSettings,
   type ZooProgress,
 } from './data/storage';
+import { useAutoLandscape } from './hooks/useAutoLandscape';
 import {
   canExecuteAction,
   evaluateSequence,
@@ -37,6 +38,7 @@ import { type SceneMode } from './three/ZooSceneController';
 type ScreenView = 'map' | 'play';
 
 export default function App() {
+  const { isRotatedLandscape } = useAutoLandscape();
   const [screen, setScreen] = useState<ScreenView>('map');
   const [selectedAnimalId, setSelectedAnimalId] = useState<AnimalId>('horse');
   const [executedSequence, setExecutedSequence] = useState<ActionId[]>(() => resetSequence());
@@ -209,7 +211,9 @@ export default function App() {
   }, [screen, selectedAnimalId, activeAction, judgmentStatus]);
 
   return (
-    <main className="relative h-screen w-screen overflow-hidden select-none">
+    <main
+      className={`landscape-stage select-none ${isRotatedLandscape ? 'landscape-stage--rotated' : ''}`}
+    >
       {/* Full-screen 3D cartoon world kept mounted for instant zero-lag transitions */}
       <ZooViewport mode={sceneMode} resetSignal={resetSignal} />
 

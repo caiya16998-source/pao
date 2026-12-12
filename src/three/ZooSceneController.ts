@@ -94,6 +94,7 @@ export class ZooSceneController {
   private readonly onResizeBound: () => void;
   private readonly onContextLostBound: (e: Event) => void;
   private readonly onContextRestoredBound: () => void;
+  private readonly resizeObserver: ResizeObserver | null;
 
   constructor(container: HTMLElement) {
     this.container = container;
@@ -255,6 +256,13 @@ export class ZooSceneController {
     window.addEventListener('resize', this.onResizeBound);
     this.renderer.domElement.addEventListener('webglcontextlost', this.onContextLostBound);
     this.renderer.domElement.addEventListener('webglcontextrestored', this.onContextRestoredBound);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.handleResize());
+      this.resizeObserver.observe(container);
+    } else {
+      this.resizeObserver = null;
+    }
 
     this.lastTimeMs = performance.now();
     this.tick();
@@ -1668,6 +1676,7 @@ export class ZooSceneController {
     this.disposed = true;
     this.stopLoop();
     window.removeEventListener('resize', this.onResizeBound);
+    this.resizeObserver?.disconnect();
     this.renderer.domElement.removeEventListener('webglcontextlost', this.onContextLostBound);
     this.renderer.domElement.removeEventListener('webglcontextrestored', this.onContextRestoredBound);
 

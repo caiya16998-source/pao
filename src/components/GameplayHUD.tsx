@@ -287,8 +287,8 @@ export function GameplayHUD({
       {/* Souvenir Framed Success Photo (Revealed right after "咔嚓!" shutter) */}
       {judgmentStatus === 'success' && capturePhase === 'photo' && photoVisible && (
         <div className="pointer-events-none fixed inset-0 z-20 flex items-center justify-center px-4 pb-24 pt-16 sm:pb-28 sm:pt-20">
-          <figure className="pointer-events-auto animate-photo-pop relative w-full max-w-[720px] rounded-2xl border-[10px] border-[#fffdf7] bg-[#fffdf7] shadow-2xl">
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-emerald-100">
+          <figure className="pointer-events-auto animate-photo-pop relative flex h-full max-h-[420px] max-w-[720px] items-center justify-center rounded-2xl border-[8px] border-[#fffdf7] bg-[#fffdf7] shadow-2xl sm:border-[10px]">
+            <div className="relative aspect-[16/10] h-full max-w-full overflow-hidden rounded-lg bg-emerald-100">
               {!photoError ? (
                 <img
                   src={animal.successPhoto}

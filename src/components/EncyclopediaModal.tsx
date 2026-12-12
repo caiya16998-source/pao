@@ -21,7 +21,7 @@ export function EncyclopediaModal({ open, progress, onClose }: EncyclopediaModal
       aria-modal="true"
       aria-label="萌宠图鉴"
     >
-      <div className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-amber-900/15 bg-[#fffdf7] shadow-2xl">
+      <div className="flex max-h-[90%] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-amber-900/15 bg-[#fffdf7] shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-emerald-900/10 px-6 py-4">
           <div>

@@ -1,0 +1,8 @@
+{
+  "name": "泡泡的萌宠动物园",
+  "short_name": "泡泡动物园",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#e8f4ea",
+  "theme_color": "#047857"
+}
