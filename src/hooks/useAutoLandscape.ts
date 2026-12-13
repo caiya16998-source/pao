@@ -24,37 +24,67 @@ function getViewportSize(): { width: number; height: number } {
   };
 }
 
+function computeLandscapeState() {
+  if (typeof window === 'undefined') {
+    return {
+      isRotatedLandscape: false,
+      isCompactLandscape: false,
+      stageWidth: 1280,
+      stageHeight: 720,
+    };
+  }
+  const mobileOrTablet = detectMobileOrTablet();
+  const { width, height } = getViewportSize();
+  const isRotatedLandscape = mobileOrTablet && height > width;
+  const stageWidth = isRotatedLandscape ? height : width;
+  const stageHeight = isRotatedLandscape ? width : height;
+  // True for phone landscape (360–480px tall) in BOTH physical landscape & rotated portrait;
+  // false for tablets (iPad ~768–834px tall) and desktops.
+  const isCompactLandscape = stageHeight <= 520;
+  return { isRotatedLandscape, isCompactLandscape, stageWidth, stageHeight };
+}
+
 /**
  * Automatically puts phones and tablets into full-screen landscape orientation:
  * 1. If held in portrait (height > width) on a mobile/tablet device, smoothly rotates
  *    the entire game stage 90° into landscape (works universally on iOS Safari, iPadOS,
  *    Android Chrome, WeChat, etc. immediately upon opening).
- * 2. When physically rotated to landscape, switches off CSS rotation seamlessly.
- * 3. Silently requests native ScreenOrientation landscape lock where supported.
+ * 2. When physically rotated to landscape, switches off CSS rotation seamlessly and
+ *    syncs exact visualViewport pixels so mobile browser toolbars never clip the bottom.
+ * 3. Exposes `isCompactLandscape` based on the true landscape stage height so phones
+ *    always get spacious, unclipped framing in both orientations.
  */
-export function useAutoLandscape(): { isRotatedLandscape: boolean } {
-  const [isRotatedLandscape, setIsRotatedLandscape] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    const { width, height } = getViewportSize();
-    return detectMobileOrTablet() && height > width;
+export function useAutoLandscape(): {
+  isRotatedLandscape: boolean;
+  isCompactLandscape: boolean;
+} {
+  const [state, setState] = useState<{
+    isRotatedLandscape: boolean;
+    isCompactLandscape: boolean;
+  }>(() => {
+    const initial = computeLandscapeState();
+    return {
+      isRotatedLandscape: initial.isRotatedLandscape,
+      isCompactLandscape: initial.isCompactLandscape,
+    };
   });
 
   useEffect(() => {
     const syncOrientation = () => {
-      const mobileOrTablet = detectMobileOrTablet();
-      const { width, height } = getViewportSize();
-      const shouldRotate = mobileOrTablet && height > width;
-
+      const next = computeLandscapeState();
       const rootEl = document.documentElement;
-      if (shouldRotate) {
-        rootEl.style.setProperty('--stage-w', `${height}px`);
-        rootEl.style.setProperty('--stage-h', `${width}px`);
-      } else {
-        rootEl.style.removeProperty('--stage-w');
-        rootEl.style.removeProperty('--stage-h');
-      }
+      rootEl.style.setProperty('--stage-w', `${next.stageWidth}px`);
+      rootEl.style.setProperty('--stage-h', `${next.stageHeight}px`);
 
-      setIsRotatedLandscape(shouldRotate);
+      setState((prev) =>
+        prev.isRotatedLandscape === next.isRotatedLandscape &&
+        prev.isCompactLandscape === next.isCompactLandscape
+          ? prev
+          : {
+              isRotatedLandscape: next.isRotatedLandscape,
+              isCompactLandscape: next.isCompactLandscape,
+            },
+      );
     };
 
     const tryNativeLandscapeLock = () => {
@@ -79,15 +109,17 @@ export function useAutoLandscape(): { isRotatedLandscape: boolean } {
     window.addEventListener('resize', syncOrientation);
     window.addEventListener('orientationchange', syncOrientation);
     window.visualViewport?.addEventListener('resize', syncOrientation);
+    window.visualViewport?.addEventListener('scroll', syncOrientation);
     window.addEventListener('pointerdown', onFirstInteraction, { once: true, passive: true });
 
     return () => {
       window.removeEventListener('resize', syncOrientation);
       window.removeEventListener('orientationchange', syncOrientation);
       window.visualViewport?.removeEventListener('resize', syncOrientation);
+      window.visualViewport?.removeEventListener('scroll', syncOrientation);
       window.removeEventListener('pointerdown', onFirstInteraction);
     };
   }, []);
 
-  return { isRotatedLandscape };
+  return state;
 }

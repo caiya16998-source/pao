@@ -48,7 +48,7 @@ import { type SceneMode } from './engine25d/Stage25DEngine';
 type ScreenView = 'map' | 'play';
 
 export default function App() {
-  const { isRotatedLandscape } = useAutoLandscape();
+  const { isRotatedLandscape, isCompactLandscape } = useAutoLandscape();
   const [screen, setScreen] = useState<ScreenView>('map');
   const [selectedAnimalId, setSelectedAnimalId] = useState<AnimalId>('horse');
   const [mood, setMood] = useState(0);
@@ -378,6 +378,7 @@ export default function App() {
           progress={progress}
           selectedCharacter={settings.selectedCharacter}
           bothCleared={bothCleared}
+          compactLandscape={isCompactLandscape}
           muted={muted}
           onSelectCharacter={handleSelectCharacter}
           onSelectAnimal={handleSelectAnimal}
@@ -405,6 +406,7 @@ export default function App() {
             activeAction={activeAction}
             judgmentStatus={judgmentStatus}
             bothCleared={bothCleared}
+            compactLandscape={isCompactLandscape}
             muted={muted}
             onExecuteAction={handleExecuteAction}
             onRetry={handleRetry}

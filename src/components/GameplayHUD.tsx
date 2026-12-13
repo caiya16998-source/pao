@@ -60,6 +60,7 @@ interface GameplayHUDProps {
   activeAction: AnimalActionConfig | null;
   judgmentStatus: JudgmentStatus;
   bothCleared: boolean;
+  compactLandscape: boolean;
   muted: boolean;
   onExecuteAction: (action: AnimalActionConfig) => void;
   onRetry: () => void;
@@ -119,12 +120,12 @@ function ActionIcon({ iconKey }: { iconKey: AnimalActionConfig['iconKey'] }) {
 /**
  * Custom Torn & Aching Blue Heart Icon ("撕裂痛苦的蓝色♥")
  */
-function TornBlueHeartIcon({ aching }: { aching: boolean }) {
+function TornBlueHeartIcon({ aching, compact }: { aching: boolean; compact?: boolean }) {
   return (
     <div
-      className={`relative flex h-10 w-10 shrink-0 items-center justify-center sm:h-11 sm:w-11 ${
-        aching ? 'animate-heart-ache' : ''
-      }`}
+      className={`relative flex shrink-0 items-center justify-center ${
+        compact ? 'h-7 w-7' : 'h-10 w-10 sm:h-11 sm:w-11'
+      } ${aching ? 'animate-heart-ache' : ''}`}
       aria-hidden="true"
     >
       {aching && (
@@ -178,12 +179,12 @@ function TornBlueHeartIcon({ aching }: { aching: boolean }) {
 /**
  * Custom Thumping Glossy Red Heart Icon ("咚咚跳动的红色的♥")
  */
-function BeatingRedHeartIcon({ excited }: { excited: boolean }) {
+function BeatingRedHeartIcon({ excited, compact }: { excited: boolean; compact?: boolean }) {
   return (
     <div
-      className={`relative flex h-10 w-10 shrink-0 items-center justify-center sm:h-11 sm:w-11 ${
-        excited ? 'animate-heart-beat-fast' : 'animate-heart-beat'
-      }`}
+      className={`relative flex shrink-0 items-center justify-center ${
+        compact ? 'h-7 w-7' : 'h-10 w-10 sm:h-11 sm:w-11'
+      } ${excited ? 'animate-heart-beat-fast' : 'animate-heart-beat'}`}
       aria-hidden="true"
     >
       <span
@@ -256,6 +257,12 @@ const SLOT_POSITIONS = [
   'right-3 top-1/2 -translate-y-1/2 sm:right-5', // 右
 ] as const;
 
+const COMPACT_SLOT_POSITIONS = [
+  'left-2.5 top-1/2 -translate-y-1/2', // 左
+  'top-[50px] left-1/2 -translate-x-1/2', // 上
+  'right-2.5 top-1/2 -translate-y-1/2', // 右
+] as const;
+
 export function GameplayHUD({
   animal,
   characterId,
@@ -266,6 +273,7 @@ export function GameplayHUD({
   activeAction,
   judgmentStatus,
   bothCleared,
+  compactLandscape,
   muted,
   onExecuteAction,
   onRetry,
@@ -329,18 +337,30 @@ export function GameplayHUD({
   return (
     <div className="pointer-events-none fixed inset-0 z-10">
       {/* Compact Top Bar */}
-      <header className="pointer-events-auto absolute top-3 left-3 right-3 z-30 mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-2xl border border-amber-900/12 bg-[#fffdf7]/92 px-3.5 py-2 shadow-md sm:top-4 sm:left-4 sm:right-4">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <header
+        className={`pointer-events-auto absolute z-30 mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-2xl border border-amber-900/12 bg-[#fffdf7]/92 shadow-md ${
+          compactLandscape
+            ? 'top-1.5 left-2.5 right-2.5 px-2.5 py-1'
+            : 'top-3 left-3 right-3 gap-3 px-3.5 py-2 sm:top-4 sm:left-4 sm:right-4'
+        }`}
+      >
+        <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={onBackToSelect}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-900/12 bg-emerald-50 px-3 text-xs font-bold text-emerald-900 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer sm:text-sm"
+            className={`inline-flex items-center gap-1 rounded-xl border border-emerald-900/12 bg-emerald-50 font-bold text-emerald-900 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              compactLandscape ? 'h-7 px-2 text-xs' : 'h-9 gap-1.5 px-3 text-xs sm:text-sm'
+            }`}
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className={compactLandscape ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
             返回地图
           </button>
 
-          <h1 className="font-display truncate text-sm font-bold text-emerald-950 sm:text-base">
+          <h1
+            className={`font-display truncate font-bold text-emerald-950 ${
+              compactLandscape ? 'text-xs' : 'text-sm sm:text-base'
+            }`}
+          >
             {animal.name}
           </h1>
           <div className="hidden items-center gap-1.5 text-xs font-semibold text-emerald-900/75 sm:flex whitespace-nowrap shrink-0">
@@ -349,7 +369,7 @@ export function GameplayHUD({
               src={heroProfile.avatar}
               alt={heroProfile.name}
               referrerPolicy="no-referrer"
-              className="h-6 w-6 rounded-full border border-amber-400 object-cover object-top"
+              className={`${compactLandscape ? 'h-5 w-5' : 'h-6 w-6'} rounded-full border border-amber-400 object-cover object-top`}
             />
             <span>{heroProfile.name}</span>
           </div>
@@ -361,7 +381,9 @@ export function GameplayHUD({
             onClick={onRetry}
             disabled={isBusy}
             title="重新开始"
-            className="inline-flex h-9 items-center gap-1 rounded-xl border border-emerald-900/12 bg-emerald-50 px-2.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100 disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed"
+            className={`inline-flex items-center gap-1 rounded-xl border border-emerald-900/12 bg-emerald-50 font-semibold text-emerald-900 hover:bg-emerald-100 disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed ${
+              compactLandscape ? 'h-7 px-2 text-xs' : 'h-9 px-2.5 text-xs'
+            }`}
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">重置</span>
@@ -370,25 +392,35 @@ export function GameplayHUD({
             type="button"
             onClick={onOpenEncyclopedia}
             aria-label="打开萌宠图鉴"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-900/12 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 transition-colors cursor-pointer"
+            className={`inline-flex items-center justify-center rounded-xl border border-emerald-900/12 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 transition-colors cursor-pointer ${
+              compactLandscape ? 'h-7 w-7' : 'h-9 w-9'
+            }`}
           >
-            <BookOpen className="h-4 w-4" />
+            <BookOpen className={compactLandscape ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
           </button>
           <button
             type="button"
             onClick={onToggleMute}
             aria-label={muted ? '开启声音' : '静音'}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-900/12 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 transition-colors cursor-pointer"
+            className={`inline-flex items-center justify-center rounded-xl border border-emerald-900/12 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 transition-colors cursor-pointer ${
+              compactLandscape ? 'h-7 w-7' : 'h-9 w-9'
+            }`}
           >
-            {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+            {muted ? (
+              <VolumeX className={compactLandscape ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
+            ) : (
+              <Volume2 className={compactLandscape ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
+            )}
           </button>
           <button
             type="button"
             onClick={onOpenSettings}
             aria-label="打开游戏设置"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-900/12 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 transition-colors cursor-pointer"
+            className={`inline-flex items-center justify-center rounded-xl border border-emerald-900/12 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 transition-colors cursor-pointer ${
+              compactLandscape ? 'h-7 w-7' : 'h-9 w-9'
+            }`}
           >
-            <Settings className="h-4 w-4" />
+            <Settings className={compactLandscape ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
           </button>
         </div>
       </header>
@@ -399,7 +431,8 @@ export function GameplayHUD({
           {shuffledActions.map((action, slotIdx) => {
             const isCurrentlyPlaying = activeAction?.id === action.id;
             const isEarned = earnedActions.includes(action.id);
-            const posClass = SLOT_POSITIONS[slotIdx] ?? SLOT_POSITIONS[0];
+            const slots = compactLandscape ? COMPACT_SLOT_POSITIONS : SLOT_POSITIONS;
+            const posClass = slots[slotIdx] ?? slots[0];
 
             return (
               <button
@@ -407,7 +440,11 @@ export function GameplayHUD({
                 type="button"
                 disabled={isBusy}
                 onClick={() => onExecuteAction(action)}
-                className={`pointer-events-auto absolute z-20 flex h-11 min-w-[106px] items-center justify-center gap-2 rounded-2xl border px-3.5 shadow-lg transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 whitespace-nowrap sm:min-w-[118px] ${posClass} ${
+                className={`pointer-events-auto absolute z-20 flex items-center justify-center gap-1.5 rounded-2xl border shadow-lg transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 whitespace-nowrap ${
+                  compactLandscape
+                    ? 'h-9 min-w-[92px] px-2.5'
+                    : 'h-11 min-w-[106px] gap-2 px-3.5 sm:min-w-[118px]'
+                } ${posClass} ${
                   isCurrentlyPlaying
                     ? 'border-amber-500 bg-amber-100 text-amber-950 scale-105'
                     : isBusy
@@ -422,7 +459,9 @@ export function GameplayHUD({
                 ) : (
                   <ActionIcon iconKey={action.iconKey} />
                 )}
-                <span className="font-display text-sm font-bold">{action.name}</span>
+                <span className={`font-display font-bold ${compactLandscape ? 'text-xs' : 'text-sm'}`}>
+                  {action.name}
+                </span>
               </button>
             );
           })}
@@ -462,8 +501,18 @@ export function GameplayHUD({
 
       {/* Souvenir Framed Success Photo (Revealed right after "咔嚓!" shutter) */}
       {isSuccess && capturePhase === 'photo' && photoVisible && (
-        <div className="pointer-events-none fixed inset-0 z-20 flex items-center justify-center px-4 pb-24 pt-16 sm:pb-28 sm:pt-20">
-          <figure className="pointer-events-auto animate-photo-pop relative flex h-full max-h-[420px] max-w-[720px] items-center justify-center rounded-2xl border-[8px] border-[#fffdf7] bg-[#fffdf7] shadow-2xl sm:border-[10px]">
+        <div
+          className={`pointer-events-none fixed inset-0 z-20 flex items-center justify-center px-4 ${
+            compactLandscape ? 'pt-11 pb-24' : 'pb-24 pt-16 sm:pb-28 sm:pt-20'
+          }`}
+        >
+          <figure
+            className={`pointer-events-auto animate-photo-pop relative flex h-full items-center justify-center rounded-2xl border-[#fffdf7] bg-[#fffdf7] shadow-2xl ${
+              compactLandscape
+                ? 'max-h-[245px] max-w-[440px] border-[6px]'
+                : 'max-h-[420px] max-w-[720px] border-[8px] sm:border-[10px]'
+            }`}
+          >
             <div className="relative aspect-[16/10] h-full max-w-full overflow-hidden rounded-lg bg-emerald-100">
               {!photoError ? (
                 <img
@@ -480,8 +529,8 @@ export function GameplayHUD({
                 </div>
               )}
 
-              <div className="absolute top-3 left-3 flex items-center gap-1.5 rounded-lg bg-black/55 px-2.5 py-1 text-xs font-semibold text-amber-200">
-                <Camera className="h-3.5 w-3.5" />
+              <div className="absolute top-2 left-2 flex items-center gap-1 rounded-lg bg-black/55 px-2 py-0.5 text-[11px] font-semibold text-amber-200 sm:top-3 sm:left-3 sm:px-2.5 sm:py-1 sm:text-xs">
+                <Camera className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 <span>咔嚓 · 萌宠纪念照</span>
               </div>
             </div>
@@ -490,13 +539,19 @@ export function GameplayHUD({
       )}
 
       {/* Bottom Stack: Cinema Subtitles + Animal Red Emotion Meter Bar */}
-      <div className="pointer-events-none absolute bottom-3 left-4 right-4 z-30 flex flex-col items-center gap-2 sm:bottom-4 sm:gap-2.5">
+      <div
+        className={`pointer-events-none absolute left-4 right-4 z-30 flex flex-col items-center ${
+          compactLandscape ? 'bottom-1.5 gap-1' : 'bottom-3 gap-2 sm:bottom-4 sm:gap-2.5'
+        }`}
+      >
         {/* Live Action Narration Subtitle */}
         {activeAction && !isSuccess && (
           <div
             role="status"
             aria-live="polite"
-            className="max-w-2xl rounded-2xl bg-[#101c15]/84 px-5 py-2 text-center text-sm font-medium leading-relaxed text-white shadow-lg sm:text-base"
+            className={`max-w-2xl rounded-2xl bg-[#101c15]/84 text-center font-medium leading-snug text-white shadow-lg ${
+              compactLandscape ? 'px-3.5 py-1 text-xs' : 'px-5 py-2 text-sm sm:text-base'
+            }`}
           >
             {localizeCharacterCopy(activeAction.narration, characterId)}
           </div>
@@ -508,7 +563,9 @@ export function GameplayHUD({
             key={moodFeedback.nonce}
             role="status"
             aria-live="polite"
-            className={`max-w-2xl rounded-2xl px-5 py-2 text-center text-sm font-semibold leading-relaxed shadow-lg sm:text-base ${
+            className={`max-w-2xl rounded-2xl text-center font-semibold leading-snug shadow-lg ${
+              compactLandscape ? 'px-3.5 py-1 text-xs' : 'px-5 py-2 text-sm sm:text-base'
+            } ${
               moodFeedback.kind === 'up'
                 ? 'bg-rose-950/86 text-rose-100 border border-rose-400/40'
                 : 'bg-slate-900/86 text-sky-100 border border-sky-400/40'
@@ -526,7 +583,11 @@ export function GameplayHUD({
             aria-valuemin={0}
             aria-valuemax={maxMood}
             aria-valuenow={mood}
-            className="relative flex items-center gap-2.5 rounded-2xl border border-white/40 bg-[#140e12]/72 px-3.5 py-1.5 shadow-xl backdrop-blur-sm sm:gap-3.5 sm:px-5 sm:py-2"
+            className={`relative flex items-center rounded-2xl border border-white/40 bg-[#140e12]/74 shadow-xl backdrop-blur-sm ${
+              compactLandscape
+                ? 'gap-2 px-3 py-1'
+                : 'gap-2.5 px-3.5 py-1.5 sm:gap-3.5 sm:px-5 sm:py-2'
+            }`}
           >
             {/* Floating +1 / -1 Delta Feedback Pop */}
             {moodFeedback && !activeAction && (
@@ -543,11 +604,24 @@ export function GameplayHUD({
             )}
 
             {/* Left: Torn Aching Blue Heart ("撕裂痛苦的蓝色♥") */}
-            <TornBlueHeartIcon aching={moodFeedback?.kind === 'down' && !activeAction} />
+            <TornBlueHeartIcon
+              aching={moodFeedback?.kind === 'down' && !activeAction}
+              compact={compactLandscape}
+            />
 
             {/* Middle: 3-Segment Glowing Red Emotion Bar */}
-            <div className="flex flex-col items-center gap-1">
-              <div className="relative flex h-5 w-44 items-center gap-1.5 rounded-xl border-2 border-white/75 bg-black/45 p-1 shadow-inner sm:h-6 sm:w-64">
+            <div
+              className={
+                compactLandscape
+                  ? 'flex items-center gap-2'
+                  : 'flex flex-col items-center gap-1'
+              }
+            >
+              <div
+                className={`relative flex items-center gap-1.5 rounded-xl border-2 border-white/75 bg-black/45 p-1 shadow-inner ${
+                  compactLandscape ? 'h-4 w-36' : 'h-5 w-44 sm:h-6 sm:w-64'
+                }`}
+              >
                 {Array.from({ length: maxMood }).map((_, idx) => {
                   const filled = idx < mood;
                   return (
@@ -567,27 +641,40 @@ export function GameplayHUD({
                   );
                 })}
               </div>
-              <span className="font-display text-[11px] font-bold tracking-wide text-rose-100/95 tabular-nums sm:text-xs">
-                动物情绪 {mood} / {maxMood}
+              <span
+                className={`font-display font-bold tracking-wide text-rose-100/95 tabular-nums whitespace-nowrap ${
+                  compactLandscape ? 'text-[11px]' : 'text-[11px] sm:text-xs'
+                }`}
+              >
+                {compactLandscape ? `${mood}/${maxMood}` : `动物情绪 ${mood} / ${maxMood}`}
               </span>
             </div>
 
             {/* Right: Thumping Beating Red Heart ("咚咚跳动的红色的♥") */}
-            <BeatingRedHeartIcon excited={mood >= maxMood - 1 || moodFeedback?.kind === 'up'} />
+            <BeatingRedHeartIcon
+              excited={mood >= maxMood - 1 || moodFeedback?.kind === 'up'}
+              compact={compactLandscape}
+            />
           </div>
         )}
 
         {/* Success Result Subtitle + Compact Controls */}
         {isSuccess && (
-          <div className="flex max-w-2xl flex-col items-center gap-2.5">
+          <div className={`flex max-w-2xl flex-col items-center ${compactLandscape ? 'gap-1.5' : 'gap-2.5'}`}>
             <div
               role="status"
               aria-live="polite"
-              className="rounded-2xl bg-[#101c15]/88 px-6 py-2.5 text-center shadow-xl"
+              className={`rounded-2xl bg-[#101c15]/88 text-center shadow-xl ${
+                compactLandscape ? 'px-4 py-1.5' : 'px-6 py-2.5'
+              }`}
             >
               <div className="flex items-center justify-center gap-2 text-amber-300">
                 <Star className="h-4 w-4 fill-amber-300 shrink-0 animate-float-sparkle" />
-                <span className="font-display text-base font-bold text-white sm:text-xl">
+                <span
+                  className={`font-display font-bold text-white ${
+                    compactLandscape ? 'text-xs' : 'text-base sm:text-xl'
+                  }`}
+                >
                   {localizedSuccessMessage}
                 </span>
                 <Star className="h-4 w-4 fill-amber-300 shrink-0 animate-float-sparkle" />
@@ -595,14 +682,16 @@ export function GameplayHUD({
             </div>
 
             {capturePhase === 'photo' && (
-              <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2">
+              <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
                 {bothCleared && (
                   <button
                     type="button"
                     onClick={onOpenGrandFinale}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-xl border-2 border-amber-300 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 px-4 text-xs font-bold text-white shadow-md hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 transition-all whitespace-nowrap cursor-pointer sm:text-sm"
+                    className={`inline-flex items-center gap-1.5 rounded-xl border-2 border-amber-300 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 font-bold text-white shadow-md hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 transition-all whitespace-nowrap cursor-pointer ${
+                      compactLandscape ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-xs sm:text-sm'
+                    }`}
                   >
-                    <Trophy className="h-4 w-4 text-amber-200" />
+                    <Trophy className="h-3.5 w-3.5 text-amber-200 sm:h-4 sm:w-4" />
                     终极通关大合影
                   </button>
                 )}
@@ -612,16 +701,18 @@ export function GameplayHUD({
                     soundEngine.playClick();
                     setPhotoVisible((v) => !v);
                   }}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-amber-300/50 bg-[#fffdf7]/95 px-4 text-xs font-bold text-emerald-950 shadow-md hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 transition-colors whitespace-nowrap cursor-pointer sm:text-sm"
+                  className={`inline-flex items-center gap-1.5 rounded-xl border border-amber-300/50 bg-[#fffdf7]/95 font-bold text-emerald-950 shadow-md hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 transition-colors whitespace-nowrap cursor-pointer ${
+                    compactLandscape ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-xs sm:text-sm'
+                  }`}
                 >
                   {photoVisible ? (
                     <>
-                      <Eye className="h-4 w-4 text-emerald-700" />
+                      <Eye className="h-3.5 w-3.5 text-emerald-700 sm:h-4 sm:w-4" />
                       欣赏互动动画
                     </>
                   ) : (
                     <>
-                      <Camera className="h-4 w-4 text-amber-700" />
+                      <Camera className="h-3.5 w-3.5 text-amber-700 sm:h-4 sm:w-4" />
                       查看纪念照
                     </>
                   )}
@@ -629,23 +720,29 @@ export function GameplayHUD({
                 <button
                   type="button"
                   onClick={onRetry}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-emerald-700 px-4 text-xs font-bold text-white shadow-md hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 transition-colors whitespace-nowrap cursor-pointer sm:text-sm"
+                  className={`inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 font-bold text-white shadow-md hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 transition-colors whitespace-nowrap cursor-pointer ${
+                    compactLandscape ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-xs sm:text-sm'
+                  }`}
                 >
-                  <RotateCcw className="h-4 w-4" />
+                  <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   再玩一次
                 </button>
                 <button
                   type="button"
                   onClick={onOpenEncyclopedia}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-amber-300/40 bg-[#fffdf7]/95 px-4 text-xs font-bold text-amber-950 shadow-md hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 transition-colors whitespace-nowrap cursor-pointer sm:text-sm"
+                  className={`inline-flex items-center gap-1.5 rounded-xl border border-amber-300/40 bg-[#fffdf7]/95 font-bold text-amber-950 shadow-md hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 transition-colors whitespace-nowrap cursor-pointer ${
+                    compactLandscape ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-xs sm:text-sm'
+                  }`}
                 >
-                  <BookOpen className="h-4 w-4 text-amber-700" />
+                  <BookOpen className="h-3.5 w-3.5 text-amber-700 sm:h-4 sm:w-4" />
                   萌宠图鉴
                 </button>
                 <button
                   type="button"
                   onClick={onBackToSelect}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-emerald-900/15 bg-[#fffdf7]/95 px-4 text-xs font-bold text-emerald-950 shadow-md hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 transition-colors whitespace-nowrap cursor-pointer sm:text-sm"
+                  className={`inline-flex items-center gap-1.5 rounded-xl border border-emerald-900/15 bg-[#fffdf7]/95 font-bold text-emerald-950 shadow-md hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 transition-colors whitespace-nowrap cursor-pointer ${
+                    compactLandscape ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-xs sm:text-sm'
+                  }`}
                 >
                   返回动物园地图
                 </button>

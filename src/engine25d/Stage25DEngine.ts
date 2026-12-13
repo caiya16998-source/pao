@@ -158,6 +158,8 @@ export class Stage25DEngine {
       this.resizeObserver.observe(canvas.parentElement);
     }
     window.addEventListener('resize', this.handleResize);
+    window.addEventListener('orientationchange', this.handleResize);
+    window.visualViewport?.addEventListener('resize', this.handleResize);
     document.addEventListener('visibilitychange', this.handleVisibilityChange);
 
     // Keep RAF paused while on Start Screen (`intro`) — resumes automatically when entering any zone
@@ -190,15 +192,48 @@ export class Stage25DEngine {
 
   private handleResize = (): void => {
     const parent = this.canvas.parentElement;
-    const rect = parent ? parent.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
-    this.width = Math.max(320, Math.round(rect.width));
-    this.height = Math.max(240, Math.round(rect.height));
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.canvas.width = Math.round(this.width * this.dpr);
-    this.canvas.height = Math.round(this.height * this.dpr);
-    this.canvas.style.width = `${this.width}px`;
-    this.canvas.style.height = `${this.height}px`;
+    // IMPORTANT: Use clientWidth/clientHeight (pre-transform layout dimensions), NEVER
+    // getBoundingClientRect(), because CSS rotate(90deg) in .landscape-stage--rotated
+    // swaps the post-transform bounding box width & height and would push characters off-screen!
+    const rawW = parent && parent.clientWidth > 0 ? parent.clientWidth : window.innerWidth;
+    const rawH = parent && parent.clientHeight > 0 ? parent.clientHeight : window.innerHeight;
+    const nextW = Math.max(320, Math.round(rawW));
+    const nextH = Math.max(240, Math.round(rawH));
+    const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const targetCanvasW = Math.round(nextW * nextDpr);
+    const targetCanvasH = Math.round(nextH * nextDpr);
+
+    if (
+      nextW === this.width &&
+      nextH === this.height &&
+      nextDpr === this.dpr &&
+      this.canvas.width === targetCanvasW &&
+      this.canvas.height === targetCanvasH
+    ) {
+      return;
+    }
+
+    this.width = nextW;
+    this.height = nextH;
+    this.dpr = nextDpr;
+    this.canvas.width = targetCanvasW;
+    this.canvas.height = targetCanvasH;
   };
+
+  /**
+   * Computes a responsive ground/deck Y coordinate.
+   * On short mobile landscape screens (360–500px tall), lifts the ground plane
+   * cleanly above the bottom emotion bar so characters & animals are never clipped.
+   * Desktop and tablet heights (>= 520px) preserve the exact desktopRatio.
+   */
+  private getGroundY(desktopRatio: number, liftScale = 1): number {
+    if (this.height < 520) {
+      const compactFactor = clamp01((520 - this.height) / 160);
+      return this.height * (desktopRatio - compactFactor * 0.075 * liftScale);
+    }
+    return this.height * desktopRatio;
+  }
 
   public setCharacter(nextCharacter: CharacterId): void {
     this.character = nextCharacter;
@@ -242,6 +277,7 @@ export class Stage25DEngine {
       if (nextMode.animal === 'elephant') this.elephantHasRainbow = true;
     }
 
+    this.handleResize();
     this.syncAnimationLoop();
   }
 
@@ -629,7 +665,7 @@ export class Stage25DEngine {
     const ctx = this.ctx;
     const w = this.width;
     const h = this.height;
-    const groundY = h * 0.825;
+    const groundY = this.getGroundY(0.825);
     const rim = this.getBiomeRimLight('horse');
     const action = this.mode.kind === 'animal_action' ? this.mode.action : null;
     const isSuccess = this.mode.kind === 'animal_success';
@@ -909,8 +945,8 @@ export class Stage25DEngine {
     const ctx = this.ctx;
     const w = this.width;
     const h = this.height;
-    const waterY = h * 0.72;
-    const deckY = h * 0.855;
+    const waterY = this.getGroundY(0.72, 0.72);
+    const deckY = this.getGroundY(0.855, 1.05);
     const rim = this.getBiomeRimLight('dolphin');
     const action = this.mode.kind === 'animal_action' ? this.mode.action : null;
     const isSuccess = this.mode.kind === 'animal_success';
@@ -1168,7 +1204,7 @@ export class Stage25DEngine {
     const ctx = this.ctx;
     const w = this.width;
     const h = this.height;
-    const groundY = h * 0.83;
+    const groundY = this.getGroundY(0.83);
     const rim = this.getBiomeRimLight('peacock');
     const action = this.mode.kind === 'animal_action' ? this.mode.action : null;
     const isSuccess = this.mode.kind === 'animal_success';
@@ -1401,7 +1437,7 @@ export class Stage25DEngine {
     const ctx = this.ctx;
     const w = this.width;
     const h = this.height;
-    const groundY = h * 0.835;
+    const groundY = this.getGroundY(0.835);
     const rim = this.getBiomeRimLight('panda');
     const action = this.mode.kind === 'animal_action' ? this.mode.action : null;
     const isSuccess = this.mode.kind === 'animal_success';
@@ -1552,7 +1588,7 @@ export class Stage25DEngine {
     const ctx = this.ctx;
     const w = this.width;
     const h = this.height;
-    const groundY = h * 0.835;
+    const groundY = this.getGroundY(0.835);
     const rim = this.getBiomeRimLight('elephant');
     const action = this.mode.kind === 'animal_action' ? this.mode.action : null;
     const isSuccess = this.mode.kind === 'animal_success';
@@ -1684,7 +1720,7 @@ export class Stage25DEngine {
     const ctx = this.ctx;
     const w = this.width;
     const h = this.height;
-    const groundY = h * 0.835;
+    const groundY = this.getGroundY(0.835);
     const rim = this.getBiomeRimLight('bear');
     const action = this.mode.kind === 'animal_action' ? this.mode.action : null;
     const isSuccess = this.mode.kind === 'animal_success';
@@ -1848,7 +1884,7 @@ export class Stage25DEngine {
     const ctx = this.ctx;
     const w = this.width;
     const h = this.height;
-    const groundY = h * 0.835;
+    const groundY = this.getGroundY(0.835);
     const rim = this.getBiomeRimLight('wolf');
     const action = this.mode.kind === 'animal_action' ? this.mode.action : null;
     const isSuccess = this.mode.kind === 'animal_success';
@@ -2027,6 +2063,8 @@ export class Stage25DEngine {
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
     window.removeEventListener('resize', this.handleResize);
+    window.removeEventListener('orientationchange', this.handleResize);
+    window.visualViewport?.removeEventListener('resize', this.handleResize);
     document.removeEventListener('visibilitychange', this.handleVisibilityChange);
     this.particles.clear();
   }

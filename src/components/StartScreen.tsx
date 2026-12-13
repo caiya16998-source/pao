@@ -15,6 +15,7 @@ interface StartScreenProps {
   progress: ZooProgress;
   selectedCharacter: CharacterId;
   bothCleared: boolean;
+  compactLandscape: boolean;
   muted: boolean;
   onSelectCharacter: (characterId: CharacterId) => void;
   onSelectAnimal: (animalId: AnimalId) => void;
@@ -134,6 +135,7 @@ export function StartScreen({
   progress,
   selectedCharacter,
   bothCleared,
+  compactLandscape,
   muted,
   onSelectCharacter,
   onSelectAnimal,
@@ -437,50 +439,76 @@ export function StartScreen({
         </svg>
 
         {/* Top Floating Minimal Header (Brand + Map Controls — zero text boxes!) */}
-        <header className="pointer-events-none absolute top-0 left-0 right-0 z-20 flex items-center justify-between gap-4 p-4 sm:px-6 sm:py-4">
-          <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-amber-900/15 bg-[#fffdf7]/95 px-4 py-2 shadow-md">
-            <span className="font-display text-lg font-bold tracking-tight text-emerald-950 sm:text-xl whitespace-nowrap">
+        <header
+          className={`pointer-events-none absolute top-0 left-0 right-0 z-20 flex items-center justify-between gap-2 ${
+            compactLandscape ? 'px-3 py-1.5' : 'gap-4 p-4 sm:px-6 sm:py-4'
+          }`}
+        >
+          <div
+            className={`pointer-events-auto flex items-center gap-2 rounded-2xl border border-amber-900/15 bg-[#fffdf7]/95 shadow-md ${
+              compactLandscape ? 'px-3 py-1' : 'gap-3 px-4 py-2'
+            }`}
+          >
+            <span
+              className={`font-display font-bold tracking-tight text-emerald-950 whitespace-nowrap ${
+                compactLandscape ? 'text-sm' : 'text-lg sm:text-xl'
+              }`}
+            >
               {activeProfile.zooTitle}
             </span>
-            <span className="hidden text-xs font-semibold text-emerald-800/75 sm:inline whitespace-nowrap">
-              · 点击开放展区开始探索
-            </span>
+            {!compactLandscape && (
+              <span className="hidden text-xs font-semibold text-emerald-800/75 sm:inline whitespace-nowrap">
+                · 点击开放展区开始探索
+              </span>
+            )}
           </div>
 
-          <div className="pointer-events-auto flex items-center gap-2 shrink-0">
+          <div className="pointer-events-auto flex items-center gap-1.5 shrink-0 sm:gap-2">
             {bothCleared && (
               <button
                 type="button"
                 onClick={onOpenGrandFinale}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl border-2 border-amber-300 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 px-3.5 text-sm font-bold text-white shadow-md hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 transition-all whitespace-nowrap cursor-pointer"
+                className={`inline-flex items-center gap-1.5 rounded-xl border-2 border-amber-300 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 font-bold text-white shadow-md hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 transition-all whitespace-nowrap cursor-pointer ${
+                  compactLandscape ? 'h-8 px-2.5 text-xs' : 'h-10 px-3.5 text-sm'
+                }`}
               >
-                <Trophy className="h-4 w-4 text-amber-200" />
+                <Trophy className={compactLandscape ? 'h-3.5 w-3.5 text-amber-200' : 'h-4 w-4 text-amber-200'} />
                 通关大合影
               </button>
             )}
             <button
               type="button"
               onClick={onOpenEncyclopedia}
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-amber-900/15 bg-[#fffdf7]/95 px-3.5 text-sm font-bold text-emerald-950 shadow-md hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 transition-colors whitespace-nowrap cursor-pointer"
+              className={`inline-flex items-center gap-1.5 rounded-xl border border-amber-900/15 bg-[#fffdf7]/95 font-bold text-emerald-950 shadow-md hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 transition-colors whitespace-nowrap cursor-pointer ${
+                compactLandscape ? 'h-8 px-2.5 text-xs' : 'h-10 px-3.5 text-sm'
+              }`}
             >
-              <BookOpen className="h-4 w-4 text-emerald-700" />
+              <BookOpen className={compactLandscape ? 'h-3.5 w-3.5 text-emerald-700' : 'h-4 w-4 text-emerald-700'} />
               萌宠图鉴 ({unlockedCount}/{ANIMAL_LIST.length})
             </button>
             <button
               type="button"
               onClick={onToggleMute}
               aria-label={muted ? '开启声音' : '静音'}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-amber-900/15 bg-[#fffdf7]/95 text-emerald-950 shadow-md hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 transition-colors cursor-pointer"
+              className={`inline-flex items-center justify-center rounded-xl border border-amber-900/15 bg-[#fffdf7]/95 text-emerald-950 shadow-md hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 transition-colors cursor-pointer ${
+                compactLandscape ? 'h-8 w-8' : 'h-10 w-10'
+              }`}
             >
-              {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+              {muted ? (
+                <VolumeX className={compactLandscape ? 'h-4 w-4' : 'h-5 w-5'} />
+              ) : (
+                <Volume2 className={compactLandscape ? 'h-4 w-4' : 'h-5 w-5'} />
+              )}
             </button>
             <button
               type="button"
               onClick={onOpenSettings}
               aria-label="游戏设置"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-amber-900/15 bg-[#fffdf7]/95 text-emerald-950 shadow-md hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 transition-colors cursor-pointer"
+              className={`inline-flex items-center justify-center rounded-xl border border-amber-900/15 bg-[#fffdf7]/95 text-emerald-950 shadow-md hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 transition-colors cursor-pointer ${
+                compactLandscape ? 'h-8 w-8' : 'h-10 w-10'
+              }`}
             >
-              <Settings className="h-5 w-5" />
+              <Settings className={compactLandscape ? 'h-4 w-4' : 'h-5 w-5'} />
             </button>
           </div>
         </header>
@@ -496,13 +524,22 @@ export function StartScreen({
             const imgKey = `${selectedCharacter}-${zone.id}`;
             const imgBroken = brokenImages[imgKey];
             const animalInfo = zone.animalId ? ANIMALS[zone.animalId] : null;
+            // On compact phone landscape (360–480px tall), gently pull top-row pins below header
+            // and bottom-row pins above the lower safe edge so zero labels clip.
+            const pinY = compactLandscape
+              ? zone.y < 30
+                ? zone.y + 6
+                : zone.y > 72
+                  ? zone.y - 4
+                  : zone.y
+              : zone.y;
 
             return (
               <button
                 key={zone.id}
                 type="button"
                 onClick={() => handleZoneClick(zone)}
-                style={{ left: `${zone.x}%`, top: `${zone.y}%` }}
+                style={{ left: `${zone.x}%`, top: `${pinY}%` }}
                 aria-label={zone.open ? `进入${zone.name}` : `${zone.name}（未开放）`}
                 className={`group absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 rounded-full transition-transform duration-200 ease-out cursor-pointer ${
                   zone.open
@@ -512,11 +549,15 @@ export function StartScreen({
                     : 'hover:scale-105 opacity-90 z-10'
                 }`}
               >
-                {/* Circular Map Diorama Medallion (uniform size for open & locked; pops larger on click) */}
+                {/* Circular Map Diorama Medallion (scales down cleanly on phone landscape) */}
                 <div
-                  className={`relative h-16 w-16 sm:h-22 sm:w-22 overflow-hidden rounded-full border-4 shadow-xl transition-all duration-200 ${
+                  className={`relative overflow-hidden rounded-full shadow-xl transition-all duration-200 ${
+                    compactLandscape
+                      ? 'h-12 w-12 border-[3px]'
+                      : 'h-16 w-16 sm:h-22 sm:w-22 border-4'
+                  } ${
                     zone.open
-                      ? `${zone.ringColor} ring-4 ring-white/85 group-hover:shadow-2xl ${
+                      ? `${zone.ringColor} ${compactLandscape ? 'ring-2' : 'ring-4'} ring-white/85 group-hover:shadow-2xl ${
                           isEntering ? 'shadow-2xl ring-amber-200' : ''
                         }`
                       : 'border-white/80 grayscale-[45%] brightness-95'
@@ -540,7 +581,9 @@ export function StartScreen({
                     />
                   ) : (
                     <div
-                      className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${zone.accentBg} text-2xl sm:text-3xl`}
+                      className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${zone.accentBg} ${
+                        compactLandscape ? 'text-xl' : 'text-2xl sm:text-3xl'
+                      }`}
                     >
                       <span aria-hidden="true">{zone.landmarkEmoji}</span>
                     </div>
@@ -554,48 +597,65 @@ export function StartScreen({
                   )}
                 </div>
 
-                {/* Wooden / Signpost Landmark Label (no bulky text box) */}
+                {/* Wooden / Signpost Landmark Label */}
                 <div
-                  className={`mt-2 flex flex-col items-center rounded-xl border px-3 py-1 shadow-md whitespace-nowrap ${
+                  className={`flex flex-col items-center rounded-xl border shadow-md whitespace-nowrap ${
+                    compactLandscape ? 'mt-1 px-2 py-0.5' : 'mt-2 px-3 py-1'
+                  } ${
                     zone.open
                       ? 'border-amber-700/30 bg-[#fffdf7] text-emerald-950'
                       : 'border-stone-400/40 bg-stone-100/92 text-stone-600'
                   }`}
                 >
-                  <div className="flex items-center gap-1.5">
-                    <span className={`font-display font-bold ${zone.open ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'}`}>
+                  <div className="flex items-center gap-1">
+                    <span
+                      className={`font-display font-bold ${
+                        compactLandscape
+                          ? 'text-[11px] leading-tight'
+                          : zone.open
+                            ? 'text-sm sm:text-base'
+                            : 'text-xs sm:text-sm'
+                      }`}
+                    >
                       {zone.name}
                     </span>
                     {isFriend && (
                       <CheckCircle2
-                        className="h-4 w-4 text-emerald-600 shrink-0"
+                        className={`${compactLandscape ? 'h-3.5 w-3.5' : 'h-4 w-4'} text-emerald-600 shrink-0`}
                         aria-label="已结交好朋友"
                       />
                     )}
                   </div>
-                  {zone.open ? (
-                    <span className="text-[11px] font-semibold text-emerald-700">
-                      {animalInfo ? '点击进入' : '开放中'}
-                    </span>
-                  ) : (
-                    <span className="text-[11px] font-semibold text-stone-500">未开放</span>
-                  )}
+                  {!compactLandscape &&
+                    (zone.open ? (
+                      <span className="text-[11px] font-semibold text-emerald-700">
+                        {animalInfo ? '点击进入' : '开放中'}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-semibold text-stone-500">未开放</span>
+                    ))}
                 </div>
               </button>
             );
           })}
 
-          {/* Interactive Protagonist Switcher at the ZOO Entrance Gate (泡泡 默认 / 郎朗) */}
+          {/* Interactive Protagonist Switcher anchored safely above the bottom edge (泡泡 默认 / 郎朗) */}
           <div
-            style={{ left: '46%', top: '86%' }}
-            className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 z-30 flex items-center gap-2 rounded-2xl border-2 border-amber-700/25 bg-[#fffdf7]/95 px-3 py-1.5 shadow-xl sm:gap-3 sm:px-4 sm:py-2"
+            style={{ left: '46%' }}
+            className={`pointer-events-auto absolute -translate-x-1/2 z-30 flex items-center rounded-2xl border-2 border-amber-700/25 bg-[#fffdf7]/95 shadow-xl ${
+              compactLandscape
+                ? 'bottom-2 gap-1.5 px-2.5 py-1'
+                : 'bottom-4 gap-2 px-3 py-1.5 sm:bottom-6 sm:gap-3 sm:px-4 sm:py-2'
+            }`}
             role="radiogroup"
             aria-label="选择游戏角色"
           >
-            <span className="hidden text-xs font-bold text-emerald-900/75 sm:inline whitespace-nowrap">
-              选择主角
-            </span>
-            <div className="flex items-center gap-2">
+            {!compactLandscape && (
+              <span className="hidden text-xs font-bold text-emerald-900/75 sm:inline whitespace-nowrap">
+                选择主角
+              </span>
+            )}
+            <div className="flex items-center gap-1.5 sm:gap-2">
               {CHARACTER_LIST.map((character) => {
                 const isSelected = selectedCharacter === character.id;
                 const brokenKey = `char-${character.id}`;
@@ -608,7 +668,9 @@ export function StartScreen({
                     role="radio"
                     aria-checked={isSelected}
                     onClick={() => onSelectCharacter(character.id)}
-                    className={`group flex items-center gap-2 rounded-xl border-2 px-2 py-1 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 cursor-pointer whitespace-nowrap ${
+                    className={`group flex items-center rounded-xl border-2 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 cursor-pointer whitespace-nowrap ${
+                      compactLandscape ? 'gap-1.5 px-1.5 py-0.5' : 'gap-2 px-2 py-1'
+                    } ${
                       isSelected
                         ? character.id === 'bubble'
                           ? 'border-rose-400 bg-rose-50 text-rose-950 shadow-sm scale-[1.03]'
@@ -617,7 +679,9 @@ export function StartScreen({
                     }`}
                   >
                     <div
-                      className={`relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 sm:h-11 sm:w-11 ${
+                      className={`relative shrink-0 overflow-hidden rounded-full border-2 ${
+                        compactLandscape ? 'h-8 w-8' : 'h-10 w-10 sm:h-11 sm:w-11'
+                      } ${
                         isSelected
                           ? character.id === 'bubble'
                             ? 'border-rose-400 ring-2 ring-rose-200'
@@ -643,12 +707,16 @@ export function StartScreen({
                       )}
                     </div>
                     <div className="flex flex-col items-start pr-1 text-left">
-                      <span className="font-display flex items-center gap-1 text-xs font-bold sm:text-sm">
+                      <span
+                        className={`font-display flex items-center gap-1 font-bold ${
+                          compactLandscape ? 'text-xs' : 'text-xs sm:text-sm'
+                        }`}
+                      >
                         {character.name}
                         {isSelected && <Check className="h-3.5 w-3.5 text-emerald-600" />}
                       </span>
                       <span
-                        className={`text-[10px] font-semibold ${
+                        className={`text-[10px] font-semibold leading-tight ${
                           charDone ? 'text-amber-700' : 'opacity-75'
                         }`}
                       >
