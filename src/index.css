@@ -100,10 +100,85 @@
   animation: photoPopIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes heartBeat {
+  0%, 100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.22);
+  }
+  28% {
+    transform: scale(0.96);
+  }
+  42% {
+    transform: scale(1.18);
+  }
+  58% {
+    transform: scale(1);
+  }
+}
+
+.animate-heart-beat {
+  animation: heartBeat 1.15s ease-in-out infinite;
+}
+
+.animate-heart-beat-fast {
+  animation: heartBeat 0.72s ease-in-out infinite;
+}
+
+@keyframes heartAche {
+  0%, 100% {
+    transform: translateX(0) rotate(0deg) scale(1);
+  }
+  18% {
+    transform: translateX(-4px) rotate(-10deg) scale(1.14);
+  }
+  36% {
+    transform: translateX(4px) rotate(9deg) scale(1.12);
+  }
+  54% {
+    transform: translateX(-3px) rotate(-7deg) scale(1.06);
+  }
+  72% {
+    transform: translateX(2px) rotate(5deg) scale(1.02);
+  }
+}
+
+.animate-heart-ache {
+  animation: heartAche 0.62s ease-out;
+}
+
+@keyframes moodDeltaPop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.8);
+  }
+  22% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.08);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.95);
+  }
+}
+
+.animate-mood-pop {
+  animation: moodDeltaPop 1.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-sparkle,
   .animate-camera-flash,
-  .animate-photo-pop {
+  .animate-photo-pop,
+  .animate-heart-beat,
+  .animate-heart-beat-fast,
+  .animate-heart-ache,
+  .animate-mood-pop {
     animation: none;
   }
 }

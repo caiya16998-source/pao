@@ -1,16 +1,25 @@
-import { BookOpen, CheckCircle2, Lock, Settings, Volume2, VolumeX } from 'lucide-react';
+import { BookOpen, Check, CheckCircle2, Lock, Settings, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import arcticPolarBearImg from '../assets/images/arctic_polar_bear_1797082619565.jpg';
-import arcticSnowWolfImg from '../assets/images/arctic_snow_wolf_1797082620207.jpg';
-import peacockGardenImg from '../assets/images/peacock_garden_bubble_1797080787913.jpg';
-import { ANIMAL_LIST, ANIMALS, type AnimalId } from '../data/gameConfig';
-import { type ZooProgress } from '../data/storage';
+import {
+  ANIMAL_LIST,
+  ANIMALS,
+  CHARACTER_LIST,
+  CHARACTERS,
+  type AnimalId,
+  type CharacterId,
+} from '../data/gameConfig';
+import { getMapThumbImage } from '../data/mediaAssets';
+import { getCharacterUnlockedCount, type ZooProgress } from '../data/storage';
 
 interface StartScreenProps {
   progress: ZooProgress;
+  selectedCharacter: CharacterId;
+  bothCleared: boolean;
   muted: boolean;
+  onSelectCharacter: (characterId: CharacterId) => void;
   onSelectAnimal: (animalId: AnimalId) => void;
   onOpenEncyclopedia: () => void;
+  onOpenGrandFinale: () => void;
   onOpenSettings: () => void;
   onToggleMute: () => void;
 }
@@ -38,7 +47,6 @@ const MAP_ZONES: MapZone[] = [
     animalId: 'horse',
     x: 24,
     y: 55,
-    image: '/assets/aistudio/___________f5d69279.png',
     accentBg: 'from-amber-500 to-emerald-600',
     ringColor: 'border-amber-400',
     landmarkEmoji: '🐴',
@@ -50,7 +58,6 @@ const MAP_ZONES: MapZone[] = [
     animalId: 'peacock',
     x: 55,
     y: 56,
-    image: peacockGardenImg,
     accentBg: 'from-teal-500 to-sky-600',
     ringColor: 'border-teal-400',
     landmarkEmoji: '🦚',
@@ -58,47 +65,45 @@ const MAP_ZONES: MapZone[] = [
   {
     id: 'panda',
     name: '熊猫竹林',
-    open: false,
+    open: true,
+    animalId: 'panda',
     x: 20,
     y: 24,
-    image: '/assets/aistudio/image_e140093f.png',
-    imageCrop: 'right',
-    accentBg: 'from-emerald-700 to-emerald-900',
-    ringColor: 'border-stone-300',
+    accentBg: 'from-emerald-600 to-green-800',
+    ringColor: 'border-emerald-400',
     landmarkEmoji: '🐼',
   },
   {
     id: 'savanna',
     name: '大象草原',
-    open: false,
+    open: true,
+    animalId: 'elephant',
     x: 44,
     y: 22,
-    image: '/assets/aistudio/image_e140093f.png',
-    imageCrop: 'left',
-    accentBg: 'from-amber-600 to-orange-700',
-    ringColor: 'border-amber-200',
+    accentBg: 'from-amber-500 to-orange-600',
+    ringColor: 'border-amber-400',
     landmarkEmoji: '🐘',
   },
   {
     id: 'arctic-bear',
     name: '熊熊出没',
-    open: false,
+    open: true,
+    animalId: 'bear',
     x: 69,
     y: 21,
-    image: arcticPolarBearImg,
     accentBg: 'from-sky-400 to-blue-600',
-    ringColor: 'border-sky-200',
+    ringColor: 'border-sky-300',
     landmarkEmoji: '🐻‍❄️',
   },
   {
     id: 'arctic-wolf',
     name: '雪地狼王',
-    open: false,
+    open: true,
+    animalId: 'wolf',
     x: 87,
     y: 24,
-    image: arcticSnowWolfImg,
-    accentBg: 'from-sky-500 to-indigo-600',
-    ringColor: 'border-sky-200',
+    accentBg: 'from-indigo-500 to-sky-600',
+    ringColor: 'border-indigo-300',
     landmarkEmoji: '🐺',
   },
   {
@@ -108,7 +113,6 @@ const MAP_ZONES: MapZone[] = [
     animalId: 'dolphin',
     x: 86,
     y: 54,
-    image: '/assets/aistudio/image_bf3bc065.png',
     accentBg: 'from-sky-500 to-blue-600',
     ringColor: 'border-sky-300',
     landmarkEmoji: '🐬',
@@ -120,7 +124,6 @@ const MAP_ZONES: MapZone[] = [
     animalId: 'whale',
     x: 75,
     y: 78,
-    image: '/assets/aistudio/image_d1992a8c.png',
     accentBg: 'from-cyan-500 to-blue-700',
     ringColor: 'border-cyan-300',
     landmarkEmoji: '🐋',
@@ -129,29 +132,45 @@ const MAP_ZONES: MapZone[] = [
 
 export function StartScreen({
   progress,
+  selectedCharacter,
+  bothCleared,
   muted,
+  onSelectCharacter,
   onSelectAnimal,
   onOpenEncyclopedia,
+  onOpenGrandFinale,
   onOpenSettings,
   onToggleMute,
 }: StartScreenProps) {
+  const activeProfile = CHARACTERS[selectedCharacter];
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
+  const [enteringZoneId, setEnteringZoneId] = useState<string | null>(null);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const noticeTimerRef = useRef<number | null>(null);
+  const enterTimerRef = useRef<number | null>(null);
 
-  const unlockedCount = Object.values(progress.unlockedAnimals).filter(Boolean).length;
+  const unlockedCount = getCharacterUnlockedCount(progress, selectedCharacter);
+  const activeCharacterUnlocks = progress.unlockedByCharacter[selectedCharacter];
 
   useEffect(() => {
     return () => {
       if (noticeTimerRef.current !== null) {
         window.clearTimeout(noticeTimerRef.current);
       }
+      if (enterTimerRef.current !== null) {
+        window.clearTimeout(enterTimerRef.current);
+      }
     };
   }, []);
 
   const handleZoneClick = (zone: MapZone) => {
     if (zone.open && zone.animalId) {
-      onSelectAnimal(zone.animalId);
+      if (enteringZoneId) return;
+      const targetAnimalId = zone.animalId;
+      setEnteringZoneId(zone.id);
+      enterTimerRef.current = window.setTimeout(() => {
+        onSelectAnimal(targetAnimalId);
+      }, 220);
       return;
     }
     setLockedNotice(`${zone.name}暂未开放，敬请期待！`);
@@ -240,7 +259,7 @@ export function StartScreen({
             fontFamily="Fredoka, sans-serif"
             opacity="0.72"
           >
-            极地冰雪馆 · 未开放
+            极地冰雪馆 · 开放中
           </text>
 
           {/* Bottom-right: Ocean Bay & Lagoon (蓝色海洋馆 - OPEN with 蓝鲸共舞 + 海豚表演!) */}
@@ -345,11 +364,15 @@ export function StartScreen({
               stroke="#f5e3be"
               strokeWidth="30"
             />
-            {/* Dashed trail centerline highlighting open routes */}
+            {/* Dashed trail centerline highlighting all open routes */}
             <path
               d="M 730 845 C 730 740 730 680 730 620
                  M 730 650 C 590 650 470 600 390 505
                  M 730 650 C 805 635 865 590 905 515
+                 M 390 505 C 350 390 335 305 320 225
+                 M 730 620 C 720 475 715 340 705 210
+                 M 905 515 C 990 400 1050 300 1105 205
+                 M 1105 205 C 1210 205 1300 212 1390 220
                  M 905 515 C 1085 505 1235 495 1365 495
                  M 905 515 C 1015 615 1100 675 1195 705"
               stroke="#d99f52"
@@ -417,7 +440,7 @@ export function StartScreen({
         <header className="pointer-events-none absolute top-0 left-0 right-0 z-20 flex items-center justify-between gap-4 p-4 sm:px-6 sm:py-4">
           <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-amber-900/15 bg-[#fffdf7]/95 px-4 py-2 shadow-md">
             <span className="font-display text-lg font-bold tracking-tight text-emerald-950 sm:text-xl whitespace-nowrap">
-              泡泡的萌宠动物园
+              {activeProfile.zooTitle}
             </span>
             <span className="hidden text-xs font-semibold text-emerald-800/75 sm:inline whitespace-nowrap">
               · 点击开放展区开始探索
@@ -425,6 +448,16 @@ export function StartScreen({
           </div>
 
           <div className="pointer-events-auto flex items-center gap-2 shrink-0">
+            {bothCleared && (
+              <button
+                type="button"
+                onClick={onOpenGrandFinale}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border-2 border-amber-300 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 px-3.5 text-sm font-bold text-white shadow-md hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 transition-all whitespace-nowrap cursor-pointer"
+              >
+                <Trophy className="h-4 w-4 text-amber-200" />
+                通关大合影
+              </button>
+            )}
             <button
               type="button"
               onClick={onOpenEncyclopedia}
@@ -455,8 +488,13 @@ export function StartScreen({
         {/* Interactive Map Landmarks / Zone Pins */}
         <nav aria-label="动物园地图导航" className="absolute inset-0 z-10">
           {MAP_ZONES.map((zone) => {
-            const isFriend = zone.animalId ? progress.unlockedAnimals[zone.animalId] : false;
-            const imgBroken = brokenImages[zone.id];
+            const isFriend = zone.animalId ? activeCharacterUnlocks[zone.animalId] : false;
+            const isEntering = enteringZoneId === zone.id;
+            const zoneImage = zone.animalId
+              ? getMapThumbImage(zone.animalId, selectedCharacter)
+              : zone.image;
+            const imgKey = `${selectedCharacter}-${zone.id}`;
+            const imgBroken = brokenImages[imgKey];
             const animalInfo = zone.animalId ? ANIMALS[zone.animalId] : null;
 
             return (
@@ -466,24 +504,32 @@ export function StartScreen({
                 onClick={() => handleZoneClick(zone)}
                 style={{ left: `${zone.x}%`, top: `${zone.y}%` }}
                 aria-label={zone.open ? `进入${zone.name}` : `${zone.name}（未开放）`}
-                className={`group absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 rounded-full transition-transform duration-200 cursor-pointer ${
-                  zone.open ? 'hover:scale-110 active:scale-95 z-20' : 'hover:scale-105 opacity-90 z-10'
+                className={`group absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 rounded-full transition-transform duration-200 ease-out cursor-pointer ${
+                  zone.open
+                    ? isEntering
+                      ? 'scale-[1.35] z-40'
+                      : 'hover:scale-110 active:scale-125 z-20'
+                    : 'hover:scale-105 opacity-90 z-10'
                 }`}
               >
-                {/* Circular Map Diorama Medallion */}
+                {/* Circular Map Diorama Medallion (uniform size for open & locked; pops larger on click) */}
                 <div
-                  className={`relative overflow-hidden rounded-full border-4 shadow-xl transition-shadow ${
+                  className={`relative h-16 w-16 sm:h-22 sm:w-22 overflow-hidden rounded-full border-4 shadow-xl transition-all duration-200 ${
                     zone.open
-                      ? `h-24 w-24 sm:h-32 sm:w-32 ${zone.ringColor} ring-4 ring-white/85 group-hover:shadow-2xl`
-                      : `h-16 w-16 sm:h-22 sm:w-22 border-white/80 grayscale-[45%] brightness-95`
+                      ? `${zone.ringColor} ring-4 ring-white/85 group-hover:shadow-2xl ${
+                          isEntering ? 'shadow-2xl ring-amber-200' : ''
+                        }`
+                      : 'border-white/80 grayscale-[45%] brightness-95'
                   }`}
                 >
-                  {zone.image && !imgBroken ? (
+                  {zoneImage && !imgBroken ? (
                     <img
-                      src={zone.image}
-                      alt={zone.name}
+                      key={imgKey}
+                      src={zoneImage}
+                      alt={`${activeProfile.name} · ${zone.name}`}
+                      decoding="async"
                       referrerPolicy="no-referrer"
-                      onError={() => setBrokenImages((prev) => ({ ...prev, [zone.id]: true }))}
+                      onError={() => setBrokenImages((prev) => ({ ...prev, [imgKey]: true }))}
                       className={
                         zone.imageCrop === 'left'
                           ? 'absolute top-0 left-0 h-full w-[206%] max-w-none object-cover object-center'
@@ -494,9 +540,7 @@ export function StartScreen({
                     />
                   ) : (
                     <div
-                      className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${zone.accentBg} ${
-                        zone.open ? 'text-4xl sm:text-5xl' : 'text-2xl sm:text-3xl'
-                      }`}
+                      className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${zone.accentBg} text-2xl sm:text-3xl`}
                     >
                       <span aria-hidden="true">{zone.landmarkEmoji}</span>
                     </div>
@@ -541,29 +585,82 @@ export function StartScreen({
             );
           })}
 
-          {/* Bubble Guide Marker standing at the ZOO Entrance Gate (Bottom-Center) */}
+          {/* Interactive Protagonist Switcher at the ZOO Entrance Gate (泡泡 默认 / 郎朗) */}
           <div
             style={{ left: '46%', top: '86%' }}
-            className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 z-20 flex items-center gap-2.5"
+            className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 z-30 flex items-center gap-2 rounded-2xl border-2 border-amber-700/25 bg-[#fffdf7]/95 px-3 py-1.5 shadow-xl sm:gap-3 sm:px-4 sm:py-2"
+            role="radiogroup"
+            aria-label="选择游戏角色"
           >
-            <div className="h-14 w-14 overflow-hidden rounded-full border-3 border-amber-400 bg-amber-100 shadow-lg sm:h-16 sm:w-16">
-              {!brokenImages['bubble-guide'] ? (
-                <img
-                  src="/assets/aistudio/_________0dea077a.png"
-                  alt="泡泡导游"
-                  referrerPolicy="no-referrer"
-                  onError={() => setBrokenImages((prev) => ({ ...prev, 'bubble-guide': true }))}
-                  className="h-full w-full object-cover object-top"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center bg-emerald-600 font-display text-sm font-bold text-white">
-                  泡泡
-                </div>
-              )}
-            </div>
-            <span className="font-display rounded-xl border border-amber-700/25 bg-[#fffdf7]/95 px-3 py-1 text-xs font-bold text-amber-950 shadow-md sm:text-sm whitespace-nowrap">
-              动物园入口 · 泡泡在这里
+            <span className="hidden text-xs font-bold text-emerald-900/75 sm:inline whitespace-nowrap">
+              选择主角
             </span>
+            <div className="flex items-center gap-2">
+              {CHARACTER_LIST.map((character) => {
+                const isSelected = selectedCharacter === character.id;
+                const brokenKey = `char-${character.id}`;
+                const charCount = getCharacterUnlockedCount(progress, character.id);
+                const charDone = charCount >= ANIMAL_LIST.length;
+                return (
+                  <button
+                    key={character.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    onClick={() => onSelectCharacter(character.id)}
+                    className={`group flex items-center gap-2 rounded-xl border-2 px-2 py-1 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 cursor-pointer whitespace-nowrap ${
+                      isSelected
+                        ? character.id === 'bubble'
+                          ? 'border-rose-400 bg-rose-50 text-rose-950 shadow-sm scale-[1.03]'
+                          : 'border-sky-500 bg-sky-50 text-sky-950 shadow-sm scale-[1.03]'
+                        : 'border-transparent bg-stone-100/80 text-emerald-900/70 hover:bg-amber-50 hover:text-emerald-950'
+                    }`}
+                  >
+                    <div
+                      className={`relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 sm:h-11 sm:w-11 ${
+                        isSelected
+                          ? character.id === 'bubble'
+                            ? 'border-rose-400 ring-2 ring-rose-200'
+                            : 'border-sky-500 ring-2 ring-sky-200'
+                          : 'border-white'
+                      }`}
+                    >
+                      {!brokenImages[brokenKey] ? (
+                        <img
+                          src={character.avatar}
+                          alt={character.name}
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          onError={() =>
+                            setBrokenImages((prev) => ({ ...prev, [brokenKey]: true }))
+                          }
+                          className="h-full w-full object-cover object-top"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center bg-emerald-600 font-display text-xs font-bold text-white">
+                          {character.name}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex flex-col items-start pr-1 text-left">
+                      <span className="font-display flex items-center gap-1 text-xs font-bold sm:text-sm">
+                        {character.name}
+                        {isSelected && <Check className="h-3.5 w-3.5 text-emerald-600" />}
+                      </span>
+                      <span
+                        className={`text-[10px] font-semibold ${
+                          charDone ? 'text-amber-700' : 'opacity-75'
+                        }`}
+                      >
+                        {charDone
+                          ? '完美通关 ★'
+                          : `已通关 ${charCount}/${ANIMAL_LIST.length}`}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </nav>
 

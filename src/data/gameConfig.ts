@@ -1,21 +1,109 @@
-export type AnimalId = 'horse' | 'peacock' | 'whale' | 'dolphin';
+export type CharacterId = 'bubble' | 'langlang';
+
+export interface CharacterProfile {
+  id: CharacterId;
+  name: string;
+  zooTitle: string;
+  tagline: string;
+  avatar: string;
+}
+
+export const CHARACTERS: Record<CharacterId, CharacterProfile> = {
+  bubble: {
+    id: 'bubble',
+    name: '泡泡',
+    zooTitle: '泡泡的萌宠动物园',
+    tagline: '温柔细心的小小探险家',
+    avatar: '/assets/sprites/avatar_bubble.webp',
+  },
+  langlang: {
+    id: 'langlang',
+    name: '郎朗',
+    zooTitle: '郎朗的萌宠动物园',
+    tagline: '勇敢机灵的小小管理员',
+    avatar: '/assets/sprites/avatar_langlang.webp',
+  },
+};
+
+export const CHARACTER_LIST: CharacterProfile[] = [CHARACTERS.bubble, CHARACTERS.langlang];
+
+export function localizeCharacterCopy(text: string, characterId: CharacterId): string {
+  if (characterId === 'bubble') return text;
+  return text.replace(/泡泡/g, CHARACTERS[characterId].name);
+}
+
+export type AnimalId =
+  | 'horse'
+  | 'peacock'
+  | 'whale'
+  | 'dolphin'
+  | 'panda'
+  | 'elephant'
+  | 'bear'
+  | 'wolf';
 
 export type HorseActionId = 'feed' | 'brush' | 'walk';
 export type PeacockActionId = 'touch' | 'feed' | 'music';
 export type WhaleActionId = 'greet' | 'feed' | 'sing';
 export type DolphinActionId = 'feed' | 'whistle' | 'leap';
-export type ActionId = HorseActionId | PeacockActionId | WhaleActionId | DolphinActionId;
+export type PandaActionId = 'shake_bamboo' | 'blow_bubbles' | 'roll_barrel';
+export type ElephantActionId = 'ring_bell' | 'mud_spa' | 'water_rainbow';
+export type BearActionId = 'tie_scarf' | 'snowball_toss' | 'ice_drum';
+export type WolfActionId = 'light_lantern' | 'howl_duet' | 'pull_sled';
+
+export type ActionId =
+  | HorseActionId
+  | PeacockActionId
+  | WhaleActionId
+  | DolphinActionId
+  | PandaActionId
+  | ElephantActionId
+  | BearActionId
+  | WolfActionId;
 
 export type SuccessSceneId =
   | 'bubble_riding_horse'
   | 'peacock_tail_display'
   | 'bubble_whale_dance'
-  | 'bubble_dolphin_show';
+  | 'bubble_dolphin_show'
+  | 'bubble_panda_party'
+  | 'bubble_elephant_rainbow'
+  | 'bubble_polar_bear_dance'
+  | 'bubble_wolf_sled_dash';
+
 export type FailureSceneId =
   | 'horse_failure'
   | 'peacock_failure'
   | 'whale_failure'
-  | 'dolphin_failure';
+  | 'dolphin_failure'
+  | 'panda_failure'
+  | 'elephant_failure'
+  | 'bear_failure'
+  | 'wolf_failure';
+
+export type ActionIconKey =
+  | 'grass'
+  | 'brush'
+  | 'walk'
+  | 'hand'
+  | 'grain'
+  | 'music'
+  | 'wave'
+  | 'fish'
+  | 'whistle'
+  | 'leap'
+  | 'bamboo'
+  | 'bubbles'
+  | 'barrel'
+  | 'bell'
+  | 'mud'
+  | 'rainbow'
+  | 'scarf'
+  | 'snowball'
+  | 'drum'
+  | 'lantern'
+  | 'howl'
+  | 'sled';
 
 export interface AnimalActionConfig {
   id: ActionId;
@@ -23,17 +111,7 @@ export interface AnimalActionConfig {
   shortHint: string;
   narration: string;
   durationMs: number;
-  iconKey:
-    | 'grass'
-    | 'brush'
-    | 'walk'
-    | 'hand'
-    | 'grain'
-    | 'music'
-    | 'wave'
-    | 'fish'
-    | 'whistle'
-    | 'leap';
+  iconKey: ActionIconKey;
 }
 
 export interface AnimalConfig {
@@ -68,8 +146,8 @@ export const HORSE_CONFIG: AnimalConfig = {
   subtitle: '阳光大草原牧场',
   habitatLabel: '草原牧场',
   description: '一匹温柔帅气的棕色骏马正在草坪上等泡泡呢！试试用正确的顺序照顾它，和它成为最好的朋友吧。',
-  previewImage: '/assets/aistudio/___________f5d69279.png',
-  successPhoto: '/assets/aistudio/image_fe1db619.png',
+  previewImage: '/assets/photos/horse_preview.webp',
+  successPhoto: '/assets/photos/horse_success.webp',
   previewFallbackAccent: '#8D5524',
   actions: [
     {
@@ -123,8 +201,8 @@ export const PEACOCK_CONFIG: AnimalConfig = {
   subtitle: '繁花阳光庭院',
   habitatLabel: '阳光花园',
   description: '一只高雅又爱美的蓝孔雀在花园里漫步！用温柔细心的顺序和它互动，看看它会不会展开绚丽的尾巴吧。',
-  previewImage: '/src/assets/images/peacock_garden_bubble_1797080787913.jpg',
-  successPhoto: '/assets/aistudio/image_6eb4077a.png',
+  previewImage: '/assets/photos/peacock_preview.webp',
+  successPhoto: '/assets/photos/peacock_success.webp',
   previewFallbackAccent: '#0E7490',
   actions: [
     {
@@ -178,8 +256,8 @@ export const WHALE_CONFIG: AnimalConfig = {
   subtitle: '蓝色海洋馆 · 珊瑚海湾',
   habitatLabel: '蓝色海洋馆',
   description: '温顺的大蓝鲸正在绚丽的珊瑚海底等待泡泡！穿好潜水服，用正确的顺序和它成为海底好伙伴吧。',
-  previewImage: '/assets/aistudio/image_d1992a8c.png',
-  successPhoto: '/assets/aistudio/image_d1992a8c.png',
+  previewImage: '/assets/photos/whale.webp',
+  successPhoto: '/assets/photos/whale.webp',
   previewFallbackAccent: '#0284C7',
   actions: [
     {
@@ -233,8 +311,8 @@ export const DOLPHIN_CONFIG: AnimalConfig = {
   subtitle: '蓝色海洋馆 · 阳光剧场',
   habitatLabel: '蓝色海洋馆',
   description: '两只聪明活泼的小海豚正在阳光泳池里跃跃欲试！帮泡泡用正确的顺序指挥它们完成精彩表演吧。',
-  previewImage: '/assets/aistudio/image_bf3bc065.png',
-  successPhoto: '/assets/aistudio/image_bf3bc065.png',
+  previewImage: '/assets/photos/dolphin.webp',
+  successPhoto: '/assets/photos/dolphin.webp',
   previewFallbackAccent: '#0369A1',
   actions: [
     {
@@ -282,11 +360,235 @@ export const DOLPHIN_CONFIG: AnimalConfig = {
   },
 };
 
+export const PANDA_CONFIG: AnimalConfig = {
+  id: 'panda',
+  name: '熊猫竹林',
+  subtitle: '翠绿清幽竹林乐园',
+  habitatLabel: '翠绿竹林',
+  description: '圆滚滚的大熊猫正在翠绿竹林里犯迷糊！快用新奇好玩的互动方式逗它开心，和滚滚一起翻跟头吧。',
+  previewImage: '/assets/photos/panda.webp',
+  successPhoto: '/assets/photos/panda.webp',
+  previewFallbackAccent: '#15803D',
+  actions: [
+    {
+      id: 'shake_bamboo',
+      name: '摇竹露水',
+      shortHint: '沙沙唤熊猫',
+      narration: '泡泡轻轻摇晃身旁的翠绿嫩竹，晶莹的晨露和竹叶沙沙飘落，大熊猫揉揉黑眼圈好奇地抬头看过来！',
+      durationMs: 3500,
+      iconKey: 'bamboo',
+    },
+    {
+      id: 'blow_bubbles',
+      name: '吹彩泡泡',
+      shortHint: '追逐七彩泡',
+      narration: '泡泡举起彩虹泡泡棒吹出一大串闪亮泡泡，大熊猫摇摇晃晃伸出毛茸茸的熊掌扑向泡泡，乐得直拍圆肚皮！',
+      durationMs: 3700,
+      iconKey: 'bubbles',
+    },
+    {
+      id: 'roll_barrel',
+      name: '滚木打滚',
+      shortHint: '咕噜翻跟头',
+      narration: '泡泡笑着推起草地上的竹制滚筒，大熊猫立刻团成黑白毛球「咕噜噜」连翻跟头，玩得不亦乐乎！',
+      durationMs: 3900,
+      iconKey: 'barrel',
+    },
+  ],
+  correctSequence: ['shake_bamboo', 'blow_bubbles', 'roll_barrel'],
+  successScene: 'bubble_panda_party',
+  failureScene: 'panda_failure',
+  successMessage: '太棒了！泡泡和大熊猫在竹林里玩成一片！',
+  successSubtext: '阳光穿透翠绿竹林，漫天七彩泡泡闪烁，圆滚滚的大熊猫在泡泡身旁开心欢呼打滚！',
+  failureTitle: '大熊猫还在犯迷糊呢',
+  failureMessage: '大熊猫挠了挠圆圆的脑袋一屁股坐回草地，再想想先唤醒它、再逗乐它、最后一起打滚的顺序吧！',
+  encyclopedia: {
+    species: '大熊猫（国宝滚滚）',
+    habitat: '云雾缭绕的温润高山竹林',
+    favoriteFood: '鲜嫩箭竹、竹笋与清甜苹果',
+    funFacts: [
+      '大熊猫虽然长得胖乎乎的，却是天生的“翻跟头高手”，开心时会顺着草坡咕噜噜打滚！',
+      '大熊猫的腕骨里长有一根神奇的“伪拇指”，能像人类一样稳稳握住竹竿和玩具。',
+      '飘浮的七彩泡泡和沙沙作响的竹叶，最能激起好奇滚滚的玩心。',
+    ],
+    friendshipTip: '先轻摇嫩竹落下晨露叫醒滚滚，再吹出七彩泡泡逗它开心，最后滚木打滚一起欢闹！',
+  },
+};
+
+export const ELEPHANT_CONFIG: AnimalConfig = {
+  id: 'elephant',
+  name: '大象草原',
+  subtitle: '金色阳光非洲草原',
+  habitatLabel: '金色草原',
+  description: '一只温厚爱笑的大象在金合欢树下摇晃着长鼻子！试试用别出心裁的草原互动让它为你喷出彩虹泉吧。',
+  previewImage: '/assets/photos/elephant.webp',
+  successPhoto: '/assets/photos/elephant.webp',
+  previewFallbackAccent: '#D97706',
+  actions: [
+    {
+      id: 'ring_bell',
+      name: '摇铜铃铛',
+      shortHint: '清脆唤大象',
+      narration: '泡泡轻轻摇响金灿灿的草原小铜铃，清脆的叮当声随风飘扬，大象立刻扇动蒲扇般的大耳朵迈步走近！',
+      durationMs: 3500,
+      iconKey: 'bell',
+    },
+    {
+      id: 'mud_spa',
+      name: '拍泥巴浴',
+      shortHint: '清凉防晒SPA',
+      narration: '泡泡舀起清凉细腻的泥浆水为大象做草原防晒泥巴SPA，大象舒服地眯起眼睛，甩着长鼻子直呼痛快！',
+      durationMs: 3600,
+      iconKey: 'mud',
+    },
+    {
+      id: 'water_rainbow',
+      name: '鼻喷彩虹',
+      shortHint: '阳光彩虹泉',
+      narration: '泡泡举起彩虹小花洒发出信号，大象吸足池水高高扬起长鼻，在金色阳光下喷出一道绚丽的彩虹水柱！',
+      durationMs: 4000,
+      iconKey: 'rainbow',
+    },
+  ],
+  correctSequence: ['ring_bell', 'mud_spa', 'water_rainbow'],
+  successScene: 'bubble_elephant_rainbow',
+  failureScene: 'elephant_failure',
+  successMessage: '太棒了！大象为泡泡喷出了最美的彩虹泉！',
+  successSubtext: '在金色阳光草原上，大象扬起长鼻子喷洒出璀璨彩虹水花，泡泡在彩虹下开心跳跃！',
+  failureTitle: '大象轻轻晃了晃长鼻子',
+  failureMessage: '大象温柔地拍了拍大耳朵，好像还没准备好喷彩虹呢。想想看先呼唤、再做SPA放松、最后喷水的顺序吧！',
+  encyclopedia: {
+    species: '非洲草原象',
+    habitat: '广袤温暖的金合欢树草原与水潭边',
+    favoriteFood: '嫩树叶、金合欢果与甘甜牧草',
+    funFacts: [
+      '泥巴浴是大象最爱的天然“防晒霜”，既能降温防晒，又能保护厚厚的皮肤不受蚊虫叮咬！',
+      '大象的长鼻子非常灵巧，既能卷起小小的果子，又能一次吸起好多清水喷出壮观水花。',
+      '大象的听觉超级敏锐，清脆悦耳的铜铃声能让它心情愉悦地循声而来。',
+    ],
+    friendshipTip: '先摇响草原铜铃友好呼唤，再帮它拍个清凉泥巴SPA，最后邀请它长鼻喷出彩虹泉！',
+  },
+};
+
+export const BEAR_CONFIG: AnimalConfig = {
+  id: 'bear',
+  name: '熊熊出没',
+  subtitle: '极地冰雪馆 · 冰川剧场',
+  habitatLabel: '极地冰雪馆',
+  description: '毛茸茸的大北极熊正在晶莹剔透的冰川舞台上向泡泡挥手！穿上防寒雪服，用奇妙的极地互动赢得它的拥抱吧。',
+  previewImage: '/assets/photos/bear.webp',
+  successPhoto: '/assets/photos/bear.webp',
+  previewFallbackAccent: '#0284C7',
+  actions: [
+    {
+      id: 'tie_scarf',
+      name: '系蓝围巾',
+      shortHint: '送上暖围巾',
+      narration: '泡泡捧出一条印着可爱脚印的蓝色针织围巾递给北极熊系上，北极熊美滋滋地转了一圈展示漂亮新围巾！',
+      durationMs: 3600,
+      iconKey: 'scarf',
+    },
+    {
+      id: 'snowball_toss',
+      name: '抛滚雪球',
+      shortHint: '杂技接雪球',
+      narration: '泡泡团起一个圆溜溜的蓬松大雪球轻轻抛向空中，北极熊稳稳接住还用鼻尖顶着转圈，逗得泡泡哈哈大笑！',
+      durationMs: 3700,
+      iconKey: 'snowball',
+    },
+    {
+      id: 'ice_drum',
+      name: '敲冰块鼓',
+      shortHint: '极地摇摆舞',
+      narration: '泡泡拿起小木槌敲响晶莹的极地冰块鼓，叮咚清脆的节奏响起，北极熊站起身挥舞双掌跳起摇摆舞！',
+      durationMs: 3900,
+      iconKey: 'drum',
+    },
+  ],
+  correctSequence: ['tie_scarf', 'snowball_toss', 'ice_drum'],
+  successScene: 'bubble_polar_bear_dance',
+  failureScene: 'bear_failure',
+  successMessage: '太棒了！泡泡和北极熊在冰川舞台开心共舞！',
+  successSubtext: '戴着蓝色脚印围巾的北极熊高举毛茸茸的大熊掌，和穿着蓝白雪服的泡泡在漫天雪花中欢呼！',
+  failureTitle: '北极熊歪头挠了挠耳朵',
+  failureMessage: '北极熊拍了拍肚皮有些疑惑，想想看先送暖心礼物、再抛雪球热身、最后敲鼓共舞的顺序吧！',
+  encyclopedia: {
+    species: '北极熊（极地雪白大力士）',
+    habitat: '晶莹壮丽的北极冰川与冰海沿岸',
+    favoriteFood: '极地鲜鱼与海藻冰果',
+    funFacts: [
+      '北极熊厚厚的白毛其实是中空透明的，能把阳光牢牢锁住保暖，所以不怕冰雪严寒！',
+      '北极熊的大掌像天然雪地靴一样宽大防滑，玩抛接雪球和在冰上跳舞都稳稳当当。',
+      '用晶莹的冰块当鼓敲击，会发出像风铃一样清澈悦耳的极地乐音！',
+    ],
+    friendshipTip: '先为北极熊系上蓝色脚印围巾，再抛滚雪球逗趣互动，最后敲响冰块鼓一起欢快起舞！',
+  },
+};
+
+export const WOLF_CONFIG: AnimalConfig = {
+  id: 'wolf',
+  name: '雪地狼王',
+  subtitle: '极地冰雪馆 · 冰原雪谷',
+  habitatLabel: '极地冰雪馆',
+  description: '威风凛凛又毛茸茸的雪地狼王正伫立在雪原尽头！用勇敢而温暖的特别方式与它结盟，驾着木雪橇飞驰吧。',
+  previewImage: '/assets/photos/wolf.webp',
+  successPhoto: '/assets/photos/wolf.webp',
+  previewFallbackAccent: '#4F46E5',
+  actions: [
+    {
+      id: 'light_lantern',
+      name: '点雪提灯',
+      shortHint: '温暖微光引路',
+      narration: '泡泡点亮一盏暖黄色的雪地小提灯轻轻晃动，温柔的灯光照亮雪原，雪地狼王竖起耳朵好奇地迈步靠近！',
+      durationMs: 3600,
+      iconKey: 'lantern',
+    },
+    {
+      id: 'howl_duet',
+      name: '呜嗷对唱',
+      shortHint: '伙伴暗号回响',
+      narration: '泡泡双手拢在嘴边发出俏皮的「呜嗷～」呼唤，雪地狼王仰起雪白脖颈温柔回唱，大尾巴开心地摇成小风车！',
+      durationMs: 3700,
+      iconKey: 'howl',
+    },
+    {
+      id: 'pull_sled',
+      name: '驾雪橇冲',
+      shortHint: '雪原风驰电掣',
+      narration: '泡泡跳上挂着暖灯的木质雪橇轻拉缰绳，雪地狼王精神抖擞套上雪橇背带，扬起漫天晶莹雪雾向前飞驰！',
+      durationMs: 4000,
+      iconKey: 'sled',
+    },
+  ],
+  correctSequence: ['light_lantern', 'howl_duet', 'pull_sled'],
+  successScene: 'bubble_wolf_sled_dash',
+  failureScene: 'wolf_failure',
+  successMessage: '太棒了！泡泡驾着雪橇和雪地狼王雪原飞驰！',
+  successSubtext: '在蔚蓝冰川雪谷间，温暖提灯照耀木雪橇，帅气的雪地狼王带着泡泡迎风疾驰、雪花飞扬！',
+  failureTitle: '雪地狼王还在观察泡泡呢',
+  failureMessage: '雪地狼王警觉地晃了晃毛茸茸的大尾巴。想想看，先点亮暖灯示好、再对唱暗号、最后驾雪橇出发吧！',
+  encyclopedia: {
+    species: '北极雪狼（雪原守护者）',
+    habitat: '阳光闪耀的极地雪原与蓝冰峡谷',
+    favoriteFood: '极地鲜肉干与能量肉条',
+    funFacts: [
+      '雪狼是极地里最讲义气、最重默契的伙伴，会用清越的“呜嗷”合唱来确认彼此的友谊！',
+      '雪狼双层蓬松的银白皮毛能抵御零下几十度的寒风，奔跑时像一团轻盈的雪云。',
+      '在漫天白雪中，一盏暖黄色的小提灯总能带来温暖、方向与信任感。',
+    ],
+    friendshipTip: '先点亮温暖雪地提灯吸引它靠近，再发出「呜嗷」暗号默契对唱，最后坐上雪橇一起飞驰！',
+  },
+};
+
 export const ANIMALS: Record<AnimalId, AnimalConfig> = {
   horse: HORSE_CONFIG,
   peacock: PEACOCK_CONFIG,
   whale: WHALE_CONFIG,
   dolphin: DOLPHIN_CONFIG,
+  panda: PANDA_CONFIG,
+  elephant: ELEPHANT_CONFIG,
+  bear: BEAR_CONFIG,
+  wolf: WOLF_CONFIG,
 };
 
 export const ANIMAL_LIST: AnimalConfig[] = [
@@ -294,43 +596,8 @@ export const ANIMAL_LIST: AnimalConfig[] = [
   PEACOCK_CONFIG,
   WHALE_CONFIG,
   DOLPHIN_CONFIG,
-];
-
-export const BUBBLE_GALLERY_PHOTOS = [
-  {
-    id: 'horse-riding-photo',
-    title: '草原马术纪念照',
-    caption: '泡泡穿着深蓝马术服和棕色骏马在阳光草原自由奔跑',
-    src: '/assets/aistudio/image_fe1db619.png',
-  },
-  {
-    id: 'peacock-garden-photo',
-    title: '孔雀开屏纪念照',
-    caption: '泡泡在孔雀花园张开双臂，与华丽开屏的蓝孔雀合影',
-    src: '/assets/aistudio/image_6eb4077a.png',
-  },
-  {
-    id: 'whale-dance-photo',
-    title: '海底蓝鲸共舞',
-    caption: '泡泡穿着蓝色潜水服，在珊瑚海底与大蓝鲸快乐畅游',
-    src: '/assets/aistudio/image_d1992a8c.png',
-  },
-  {
-    id: 'dolphin-show-photo',
-    title: '海洋馆海豚表演',
-    caption: '泡泡挥手指挥两只小海豚同步跃出水面，水花飞溅',
-    src: '/assets/aistudio/image_bf3bc065.png',
-  },
-  {
-    id: 'character-sheet',
-    title: '3D 角色设定图鉴',
-    caption: '泡泡、棕色骏马与蓝孔雀的三视图与生动表情设定',
-    src: '/assets/aistudio/image_bfbabb89.png',
-  },
-  {
-    id: 'zoo-gate',
-    title: '萌宠动物园大门口',
-    caption: '小小饲养员泡泡在 ZOO 大门前和大家打招呼',
-    src: '/assets/aistudio/_________0dea077a.png',
-  },
+  PANDA_CONFIG,
+  ELEPHANT_CONFIG,
+  BEAR_CONFIG,
+  WOLF_CONFIG,
 ];

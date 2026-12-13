@@ -1,14 +1,19 @@
 import assert from 'node:assert/strict';
 import {
+  BEAR_CONFIG,
   DOLPHIN_CONFIG,
+  ELEPHANT_CONFIG,
   HORSE_CONFIG,
+  PANDA_CONFIG,
   PEACOCK_CONFIG,
   WHALE_CONFIG,
+  WOLF_CONFIG,
   type ActionId,
   type AnimalConfig,
 } from '../data/gameConfig.ts';
 import {
   canExecuteAction,
+  evaluateEmotionStep,
   evaluateSequence,
   generatePermutations,
   recordAction,
@@ -68,9 +73,58 @@ function runAnimalPermutationSuite(animal: AnimalConfig) {
   assert.equal(failureCount, 5, `${animal.name} must have strictly 5 failing permutations`);
 }
 
-runAnimalPermutationSuite(HORSE_CONFIG);
-runAnimalPermutationSuite(PEACOCK_CONFIG);
-runAnimalPermutationSuite(WHALE_CONFIG);
-runAnimalPermutationSuite(DOLPHIN_CONFIG);
+function runEmotionBarSuite(animal: AnimalConfig) {
+  const [s0, s1, s2] = animal.correctSequence;
 
-console.log('\n✅ 所有 4 个展区共 24 项排列组合与动作配置验收测试全部通过！');
+  let r = evaluateEmotionStep(0, s1, animal);
+  assert.equal(r.isCorrect, false);
+  assert.equal(r.nextMood, 0);
+  assert.equal(r.status, 'pending');
+
+  r = evaluateEmotionStep(0, s0, animal);
+  assert.equal(r.isCorrect, true);
+  assert.equal(r.nextMood, 1);
+  assert.equal(r.status, 'pending');
+
+  r = evaluateEmotionStep(1, s2, animal);
+  assert.equal(r.isCorrect, false);
+  assert.equal(r.nextMood, 0);
+  assert.equal(r.status, 'pending');
+
+  r = evaluateEmotionStep(0, s0, animal);
+  assert.equal(r.nextMood, 1);
+  r = evaluateEmotionStep(1, s1, animal);
+  assert.equal(r.nextMood, 2);
+  assert.equal(r.status, 'pending');
+
+  r = evaluateEmotionStep(2, s0, animal);
+  assert.equal(r.isCorrect, false);
+  assert.equal(r.nextMood, 1);
+  assert.equal(r.status, 'pending');
+
+  r = evaluateEmotionStep(1, s1, animal);
+  assert.equal(r.nextMood, 2);
+  r = evaluateEmotionStep(2, s2, animal);
+  assert.equal(r.isCorrect, true);
+  assert.equal(r.nextMood, 3);
+  assert.equal(r.status, 'success');
+  assert.equal(r.scene, animal.successScene);
+}
+
+const ALL_ANIMALS = [
+  HORSE_CONFIG,
+  PEACOCK_CONFIG,
+  WHALE_CONFIG,
+  DOLPHIN_CONFIG,
+  PANDA_CONFIG,
+  ELEPHANT_CONFIG,
+  BEAR_CONFIG,
+  WOLF_CONFIG,
+];
+
+for (const animal of ALL_ANIMALS) {
+  runAnimalPermutationSuite(animal);
+  runEmotionBarSuite(animal);
+}
+
+console.log('\n✅ 所有 8 个展区共 48 项排列组合 + 情绪条增减与满格胜利验收测试全部通过！');

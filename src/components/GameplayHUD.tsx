@@ -1,40 +1,71 @@
 import {
   ArrowLeft,
+  Bell,
   BookOpen,
   Camera,
   Check,
+  Compass,
+  Drum,
+  Droplets,
   Eye,
   Fish,
+  Flame,
   Footprints,
   Hand,
   Megaphone,
   Music,
+  Rainbow,
+  RefreshCw,
   RotateCcw,
   Settings,
+  Snowflake,
   Sparkles,
   Sprout,
   Star,
+  Trees,
+  Trophy,
   Volume2,
   VolumeX,
   Waves,
   Wheat,
+  Wind,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { soundEngine } from '../audio/soundEngine';
-import { type ActionId, type AnimalActionConfig, type AnimalConfig } from '../data/gameConfig';
+import {
+  CHARACTERS,
+  localizeCharacterCopy,
+  type ActionId,
+  type AnimalActionConfig,
+  type AnimalConfig,
+  type CharacterId,
+} from '../data/gameConfig';
+import { getAnimalSuccessPhoto } from '../data/mediaAssets';
 import { type JudgmentStatus } from '../logic/sequenceJudge';
+
+export interface MoodFeedback {
+  kind: 'up' | 'down';
+  delta: number;
+  message: string;
+  nonce: number;
+}
 
 interface GameplayHUDProps {
   animal: AnimalConfig;
+  characterId: CharacterId;
   resetSignal: number;
-  executedSequence: ActionId[];
+  mood: number;
+  maxMood: number;
+  moodFeedback: MoodFeedback | null;
   activeAction: AnimalActionConfig | null;
   judgmentStatus: JudgmentStatus;
+  bothCleared: boolean;
   muted: boolean;
   onExecuteAction: (action: AnimalActionConfig) => void;
   onRetry: () => void;
   onBackToSelect: () => void;
   onOpenEncyclopedia: () => void;
+  onOpenGrandFinale: () => void;
   onOpenSettings: () => void;
   onToggleMute: () => void;
 }
@@ -44,6 +75,7 @@ function ActionIcon({ iconKey }: { iconKey: AnimalActionConfig['iconKey'] }) {
     case 'grass':
       return <Sprout className="h-4 w-4 shrink-0" />;
     case 'brush':
+    case 'bubbles':
       return <Sparkles className="h-4 w-4 shrink-0" />;
     case 'walk':
       return <Footprints className="h-4 w-4 shrink-0" />;
@@ -57,10 +89,140 @@ function ActionIcon({ iconKey }: { iconKey: AnimalActionConfig['iconKey'] }) {
     case 'fish':
       return <Fish className="h-4 w-4 shrink-0" />;
     case 'whistle':
+    case 'howl':
       return <Megaphone className="h-4 w-4 shrink-0" />;
     case 'leap':
       return <Waves className="h-4 w-4 shrink-0" />;
+    case 'bamboo':
+      return <Trees className="h-4 w-4 shrink-0" />;
+    case 'barrel':
+      return <RefreshCw className="h-4 w-4 shrink-0" />;
+    case 'bell':
+      return <Bell className="h-4 w-4 shrink-0" />;
+    case 'mud':
+      return <Droplets className="h-4 w-4 shrink-0" />;
+    case 'rainbow':
+      return <Rainbow className="h-4 w-4 shrink-0" />;
+    case 'scarf':
+      return <Wind className="h-4 w-4 shrink-0" />;
+    case 'snowball':
+      return <Snowflake className="h-4 w-4 shrink-0" />;
+    case 'drum':
+      return <Drum className="h-4 w-4 shrink-0" />;
+    case 'lantern':
+      return <Flame className="h-4 w-4 shrink-0" />;
+    case 'sled':
+      return <Compass className="h-4 w-4 shrink-0" />;
   }
+}
+
+/**
+ * Custom Torn & Aching Blue Heart Icon ("撕裂痛苦的蓝色♥")
+ */
+function TornBlueHeartIcon({ aching }: { aching: boolean }) {
+  return (
+    <div
+      className={`relative flex h-10 w-10 shrink-0 items-center justify-center sm:h-11 sm:w-11 ${
+        aching ? 'animate-heart-ache' : ''
+      }`}
+      aria-hidden="true"
+    >
+      {aching && (
+        <span className="absolute inset-0 rounded-full bg-sky-400/45 blur-md" />
+      )}
+      <svg
+        viewBox="0 0 48 48"
+        className="relative h-full w-full drop-shadow-[0_2px_6px_rgba(37,99,235,0.65)]"
+      >
+        <defs>
+          <linearGradient id="tornBlueGradL" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#93c5fd" />
+            <stop offset="55%" stopColor="#3b82f6" />
+            <stop offset="100%" stopColor="#1d4ed8" />
+          </linearGradient>
+          <linearGradient id="tornBlueGradR" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#60a5fa" />
+            <stop offset="60%" stopColor="#2563eb" />
+            <stop offset="100%" stopColor="#1e3a8a" />
+          </linearGradient>
+        </defs>
+        {/* Left torn half shifted slightly left & tilted */}
+        <path
+          d="M22.5 13.5 C19 8.2 11 8.5 7.6 13.8 C4.5 18.8 6.4 25.5 11.4 30.2 L21.4 39.2 L20.4 31.6 L24.2 26.8 L19.8 21.4 L23.1 16.5 Z"
+          fill="url(#tornBlueGradL)"
+          stroke="#e0f2fe"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+        {/* Right torn half shifted slightly right & tilted */}
+        <path
+          d="M26.5 14.5 L23.5 17.6 L27.6 22.8 L23.8 27.6 L25.6 32.8 L24.6 39.6 L36.6 30.2 C41.6 25.5 43.5 18.8 40.4 13.8 C37 8.5 29.8 8.4 26.5 14.5 Z"
+          fill="url(#tornBlueGradR)"
+          stroke="#e0f2fe"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+        {/* Glossy icy highlight & little blue teardrop */}
+        <ellipse cx="12.8" cy="15.5" rx="2.4" ry="1.3" transform="rotate(-30 12.8 15.5)" fill="#ffffff" opacity="0.65" />
+        <path
+          d="M8.5 34.5 C8.5 34.5 6 37.8 6 39.5 C6 40.9 7.1 42 8.5 42 C9.9 42 11 40.9 11 39.5 C11 37.8 8.5 34.5 8.5 34.5 Z"
+          fill="#7dd3fc"
+          stroke="#ffffff"
+          strokeWidth="1"
+        />
+      </svg>
+    </div>
+  );
+}
+
+/**
+ * Custom Thumping Glossy Red Heart Icon ("咚咚跳动的红色的♥")
+ */
+function BeatingRedHeartIcon({ excited }: { excited: boolean }) {
+  return (
+    <div
+      className={`relative flex h-10 w-10 shrink-0 items-center justify-center sm:h-11 sm:w-11 ${
+        excited ? 'animate-heart-beat-fast' : 'animate-heart-beat'
+      }`}
+      aria-hidden="true"
+    >
+      <span
+        className={`absolute inset-0 rounded-full blur-md transition-opacity duration-300 ${
+          excited ? 'bg-red-500/65 opacity-100' : 'bg-rose-500/40 opacity-85'
+        }`}
+      />
+      <svg
+        viewBox="0 0 48 48"
+        className="relative h-full w-full drop-shadow-[0_2px_8px_rgba(239,68,68,0.75)]"
+      >
+        <defs>
+          <radialGradient id="beatingRedGrad" cx="35%" cy="28%" r="72%">
+            <stop offset="0%" stopColor="#ff94a8" />
+            <stop offset="42%" stopColor="#ef4444" />
+            <stop offset="100%" stopColor="#b91c1c" />
+          </radialGradient>
+        </defs>
+        <path
+          d="M24 41.2 L10.2 29.4 C4.6 24.4 4.2 16 9.1 11.1 C13.5 6.7 20.6 7.4 24 12.6 C27.4 7.4 34.5 6.7 38.9 11.1 C43.8 16 43.4 24.4 37.8 29.4 Z"
+          fill="url(#beatingRedGrad)"
+          stroke="#ffe4e6"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        {/* Crisp glossy heart reflection */}
+        <ellipse
+          cx="15.2"
+          cy="15.6"
+          rx="3.6"
+          ry="2"
+          transform="rotate(-32 15.2 15.6)"
+          fill="#ffffff"
+          opacity="0.72"
+        />
+        <circle cx="19.8" cy="13.2" r="1.1" fill="#ffffff" opacity="0.75" />
+      </svg>
+    </div>
+  );
 }
 
 type CapturePhase = 'idle' | 'focusing' | 'flash' | 'photo';
@@ -82,7 +244,6 @@ function shuffleActionsForRound(
     const matchesCorrect = pool.every((item, idx) => item.id === correctSequence[idx]);
     if (!matchesCorrect) return pool;
   }
-  // Guaranteed fallback swap so order is always scrambled
   if (pool.length >= 2) {
     [pool[0], pool[1]] = [pool[1], pool[0]];
   }
@@ -97,18 +258,25 @@ const SLOT_POSITIONS = [
 
 export function GameplayHUD({
   animal,
+  characterId,
   resetSignal,
-  executedSequence,
+  mood,
+  maxMood,
+  moodFeedback,
   activeAction,
   judgmentStatus,
+  bothCleared,
   muted,
   onExecuteAction,
   onRetry,
   onBackToSelect,
   onOpenEncyclopedia,
+  onOpenGrandFinale,
   onOpenSettings,
   onToggleMute,
 }: GameplayHUDProps) {
+  const heroProfile = CHARACTERS[characterId];
+  const localizedSuccessMessage = localizeCharacterCopy(animal.successMessage, characterId);
   const [capturePhase, setCapturePhase] = useState<CapturePhase>('idle');
   const [photoVisible, setPhotoVisible] = useState(true);
   const [photoError, setPhotoError] = useState(false);
@@ -120,8 +288,15 @@ export function GameplayHUD({
     [animal.id, resetSignal],
   );
 
+  // Actions already earned up to the current mood level (reverts cleanly if mood drops!)
+  const earnedActions = useMemo(
+    () => animal.correctSequence.slice(0, mood),
+    [animal.correctSequence, mood],
+  );
+
   const isBusy = activeAction !== null;
-  const isFinished = judgmentStatus === 'success' || judgmentStatus === 'failure';
+  const isSuccess = judgmentStatus === 'success';
+  const showEmotionBar = !isSuccess || capturePhase !== 'photo';
 
   // Camera focus -> "咔嚓" flash -> souvenir photo reveal sequence on success
   useEffect(() => {
@@ -168,6 +343,16 @@ export function GameplayHUD({
           <h1 className="font-display truncate text-sm font-bold text-emerald-950 sm:text-base">
             {animal.name}
           </h1>
+          <div className="hidden items-center gap-1.5 text-xs font-semibold text-emerald-900/75 sm:flex whitespace-nowrap shrink-0">
+            <span aria-hidden="true">·</span>
+            <img
+              src={heroProfile.avatar}
+              alt={heroProfile.name}
+              referrerPolicy="no-referrer"
+              className="h-6 w-6 rounded-full border border-amber-400 object-cover object-top"
+            />
+            <span>{heroProfile.name}</span>
+          </div>
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
@@ -209,42 +394,35 @@ export function GameplayHUD({
       </header>
 
       {/* 3 Shuffled Compact Action Buttons Positioned at Left (左), Top (上), and Right (右) */}
-      {!isFinished && (
+      {!isSuccess && (
         <nav aria-label="互动动作菜单">
           {shuffledActions.map((action, slotIdx) => {
-            const stepIndex = executedSequence.indexOf(action.id);
-            const alreadyDone = stepIndex !== -1;
             const isCurrentlyPlaying = activeAction?.id === action.id;
-            const disabled = isBusy || alreadyDone;
+            const isEarned = earnedActions.includes(action.id);
             const posClass = SLOT_POSITIONS[slotIdx] ?? SLOT_POSITIONS[0];
 
             return (
               <button
                 key={action.id}
                 type="button"
-                disabled={disabled}
+                disabled={isBusy}
                 onClick={() => onExecuteAction(action)}
                 className={`pointer-events-auto absolute z-20 flex h-11 min-w-[106px] items-center justify-center gap-2 rounded-2xl border px-3.5 shadow-lg transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 whitespace-nowrap sm:min-w-[118px] ${posClass} ${
                   isCurrentlyPlaying
                     ? 'border-amber-500 bg-amber-100 text-amber-950 scale-105'
-                    : alreadyDone
-                      ? 'border-emerald-900/15 bg-[#fffdf7]/88 text-emerald-900/55 cursor-default'
-                      : isBusy
-                        ? 'border-emerald-900/12 bg-[#fffdf7]/78 text-emerald-900/40 cursor-not-allowed'
+                    : isBusy
+                      ? 'border-emerald-900/12 bg-[#fffdf7]/78 text-emerald-900/45 cursor-not-allowed'
+                      : isEarned
+                        ? 'border-rose-300/80 bg-[#fffdf7]/95 text-emerald-950 hover:bg-rose-50 hover:scale-105 active:scale-95 cursor-pointer'
                         : 'border-emerald-900/20 bg-emerald-700/95 text-white hover:bg-emerald-800 hover:scale-105 active:scale-95 cursor-pointer'
                 }`}
               >
-                {alreadyDone && !isCurrentlyPlaying ? (
-                  <Check className="h-4 w-4 shrink-0 text-emerald-700" />
+                {isEarned && !isCurrentlyPlaying ? (
+                  <Check className="h-4 w-4 shrink-0 text-rose-500" />
                 ) : (
                   <ActionIcon iconKey={action.iconKey} />
                 )}
                 <span className="font-display text-sm font-bold">{action.name}</span>
-                {alreadyDone && (
-                  <span className="tabular-nums text-xs font-bold text-emerald-800/80">
-                    {stepIndex + 1}
-                  </span>
-                )}
               </button>
             );
           })}
@@ -252,19 +430,17 @@ export function GameplayHUD({
       )}
 
       {/* Camera Viewfinder Focusing Frame (Right before the "咔嚓" shutter!) */}
-      {judgmentStatus === 'success' && capturePhase === 'focusing' && (
+      {isSuccess && capturePhase === 'focusing' && (
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 z-20 flex items-center justify-center p-10 sm:p-16"
         >
           <div className="relative h-full max-h-[460px] w-full max-w-[740px]">
-            {/* 4 crisp white viewfinder corners */}
             <div className="absolute top-0 left-0 h-10 w-10 border-t-4 border-l-4 border-white/90" />
             <div className="absolute top-0 right-0 h-10 w-10 border-t-4 border-r-4 border-white/90" />
             <div className="absolute bottom-0 left-0 h-10 w-10 border-b-4 border-l-4 border-white/90" />
             <div className="absolute bottom-0 right-0 h-10 w-10 border-b-4 border-r-4 border-white/90" />
 
-            {/* Center camera focus reticle */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1.5 rounded-xl bg-black/45 px-4 py-2 text-white">
               <Camera className="h-6 w-6 text-amber-300" />
               <span className="font-display text-xs font-bold tracking-wider">
@@ -276,7 +452,7 @@ export function GameplayHUD({
       )}
 
       {/* Bright White Camera Shutter Flash Overlay ("咔嚓!") */}
-      {judgmentStatus === 'success' && (capturePhase === 'flash' || capturePhase === 'photo') && (
+      {isSuccess && (capturePhase === 'flash' || capturePhase === 'photo') && (
         <div
           key={`flash-${animal.id}`}
           aria-hidden="true"
@@ -285,25 +461,25 @@ export function GameplayHUD({
       )}
 
       {/* Souvenir Framed Success Photo (Revealed right after "咔嚓!" shutter) */}
-      {judgmentStatus === 'success' && capturePhase === 'photo' && photoVisible && (
+      {isSuccess && capturePhase === 'photo' && photoVisible && (
         <div className="pointer-events-none fixed inset-0 z-20 flex items-center justify-center px-4 pb-24 pt-16 sm:pb-28 sm:pt-20">
           <figure className="pointer-events-auto animate-photo-pop relative flex h-full max-h-[420px] max-w-[720px] items-center justify-center rounded-2xl border-[8px] border-[#fffdf7] bg-[#fffdf7] shadow-2xl sm:border-[10px]">
             <div className="relative aspect-[16/10] h-full max-w-full overflow-hidden rounded-lg bg-emerald-100">
               {!photoError ? (
                 <img
-                  src={animal.successPhoto}
-                  alt={animal.successMessage}
+                  src={getAnimalSuccessPhoto(animal.id, characterId)}
+                  alt={localizeCharacterCopy(animal.successMessage, characterId)}
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   onError={() => setPhotoError(true)}
                   className="h-full w-full object-cover object-center"
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-600 to-amber-500 font-display text-2xl font-bold text-white">
-                  {animal.successMessage}
+                  {localizeCharacterCopy(animal.successMessage, characterId)}
                 </div>
               )}
 
-              {/* Subtle top-left camera shutter souvenir stamp */}
               <div className="absolute top-3 left-3 flex items-center gap-1.5 rounded-lg bg-black/55 px-2.5 py-1 text-xs font-semibold text-amber-200">
                 <Camera className="h-3.5 w-3.5" />
                 <span>咔嚓 · 萌宠纪念照</span>
@@ -313,21 +489,96 @@ export function GameplayHUD({
         </div>
       )}
 
-      {/* Cinema-Style Bottom Subtitle Bar for Action Playback & Final Judgment Results */}
-      <div className="pointer-events-none absolute bottom-4 left-4 right-4 z-30 flex flex-col items-center gap-2.5 sm:bottom-5">
-        {/* Live action execution subtitle */}
-        {activeAction && !isFinished && (
+      {/* Bottom Stack: Cinema Subtitles + Animal Red Emotion Meter Bar */}
+      <div className="pointer-events-none absolute bottom-3 left-4 right-4 z-30 flex flex-col items-center gap-2 sm:bottom-4 sm:gap-2.5">
+        {/* Live Action Narration Subtitle */}
+        {activeAction && !isSuccess && (
           <div
             role="status"
             aria-live="polite"
-            className="max-w-2xl rounded-2xl bg-[#101c15]/84 px-5 py-2.5 text-center text-sm font-medium leading-relaxed text-white shadow-lg sm:text-base"
+            className="max-w-2xl rounded-2xl bg-[#101c15]/84 px-5 py-2 text-center text-sm font-medium leading-relaxed text-white shadow-lg sm:text-base"
           >
-            {activeAction.narration}
+            {localizeCharacterCopy(activeAction.narration, characterId)}
+          </div>
+        )}
+
+        {/* Step Emotion Result Subtitle (Correct +1 / Wrong -1) */}
+        {!activeAction && !isSuccess && moodFeedback && (
+          <div
+            key={moodFeedback.nonce}
+            role="status"
+            aria-live="polite"
+            className={`max-w-2xl rounded-2xl px-5 py-2 text-center text-sm font-semibold leading-relaxed shadow-lg sm:text-base ${
+              moodFeedback.kind === 'up'
+                ? 'bg-rose-950/86 text-rose-100 border border-rose-400/40'
+                : 'bg-slate-900/86 text-sky-100 border border-sky-400/40'
+            }`}
+          >
+            {moodFeedback.message}
+          </div>
+        )}
+
+        {/* Animal Red Emotion Meter Bar (Torn Blue Heart Left <-> 3-Segment Red Bar <-> Beating Red Heart Right) */}
+        {showEmotionBar && (
+          <div
+            role="progressbar"
+            aria-label="动物情绪条"
+            aria-valuemin={0}
+            aria-valuemax={maxMood}
+            aria-valuenow={mood}
+            className="relative flex items-center gap-2.5 rounded-2xl border border-white/40 bg-[#140e12]/72 px-3.5 py-1.5 shadow-xl backdrop-blur-sm sm:gap-3.5 sm:px-5 sm:py-2"
+          >
+            {/* Floating +1 / -1 Delta Feedback Pop */}
+            {moodFeedback && !activeAction && (
+              <span
+                key={`delta-${moodFeedback.nonce}`}
+                className={`animate-mood-pop font-display pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 rounded-xl px-2.5 py-0.5 text-xs font-extrabold shadow-md whitespace-nowrap sm:text-sm ${
+                  moodFeedback.kind === 'up'
+                    ? 'bg-red-500 text-white'
+                    : 'bg-sky-500 text-white'
+                }`}
+              >
+                {moodFeedback.kind === 'up' ? '情绪 +1 ♥' : '情绪 -1 💔'}
+              </span>
+            )}
+
+            {/* Left: Torn Aching Blue Heart ("撕裂痛苦的蓝色♥") */}
+            <TornBlueHeartIcon aching={moodFeedback?.kind === 'down' && !activeAction} />
+
+            {/* Middle: 3-Segment Glowing Red Emotion Bar */}
+            <div className="flex flex-col items-center gap-1">
+              <div className="relative flex h-5 w-44 items-center gap-1.5 rounded-xl border-2 border-white/75 bg-black/45 p-1 shadow-inner sm:h-6 sm:w-64">
+                {Array.from({ length: maxMood }).map((_, idx) => {
+                  const filled = idx < mood;
+                  return (
+                    <div
+                      key={idx}
+                      className="relative h-full flex-1 overflow-hidden rounded-md bg-white/15"
+                    >
+                      <div
+                        className={`h-full w-full rounded-md bg-gradient-to-r from-red-600 via-rose-500 to-red-400 shadow-[0_0_12px_rgba(239,68,68,0.85)] transition-all duration-500 ease-out ${
+                          filled ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
+                        } origin-left`}
+                      >
+                        {/* Glossy highlight strip on top of red segment */}
+                        <div className="h-[38%] w-full rounded-t-md bg-white/35" />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <span className="font-display text-[11px] font-bold tracking-wide text-rose-100/95 tabular-nums sm:text-xs">
+                动物情绪 {mood} / {maxMood}
+              </span>
+            </div>
+
+            {/* Right: Thumping Beating Red Heart ("咚咚跳动的红色的♥") */}
+            <BeatingRedHeartIcon excited={mood >= maxMood - 1 || moodFeedback?.kind === 'up'} />
           </div>
         )}
 
         {/* Success Result Subtitle + Compact Controls */}
-        {judgmentStatus === 'success' && (
+        {isSuccess && (
           <div className="flex max-w-2xl flex-col items-center gap-2.5">
             <div
               role="status"
@@ -337,7 +588,7 @@ export function GameplayHUD({
               <div className="flex items-center justify-center gap-2 text-amber-300">
                 <Star className="h-4 w-4 fill-amber-300 shrink-0 animate-float-sparkle" />
                 <span className="font-display text-base font-bold text-white sm:text-xl">
-                  {animal.successMessage}
+                  {localizedSuccessMessage}
                 </span>
                 <Star className="h-4 w-4 fill-amber-300 shrink-0 animate-float-sparkle" />
               </div>
@@ -345,6 +596,16 @@ export function GameplayHUD({
 
             {capturePhase === 'photo' && (
               <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2">
+                {bothCleared && (
+                  <button
+                    type="button"
+                    onClick={onOpenGrandFinale}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-xl border-2 border-amber-300 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 px-4 text-xs font-bold text-white shadow-md hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 transition-all whitespace-nowrap cursor-pointer sm:text-sm"
+                  >
+                    <Trophy className="h-4 w-4 text-amber-200" />
+                    终极通关大合影
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -356,7 +617,7 @@ export function GameplayHUD({
                   {photoVisible ? (
                     <>
                       <Eye className="h-4 w-4 text-emerald-700" />
-                      欣赏 3D 动画
+                      欣赏互动动画
                     </>
                   ) : (
                     <>
@@ -390,42 +651,6 @@ export function GameplayHUD({
                 </button>
               </div>
             )}
-          </div>
-        )}
-
-        {/* Failure Result Subtitle + Compact Retry Controls */}
-        {judgmentStatus === 'failure' && (
-          <div className="flex max-w-2xl flex-col items-center gap-2.5">
-            <div
-              role="status"
-              aria-live="polite"
-              className="rounded-2xl bg-[#101c15]/86 px-6 py-3 text-center shadow-xl"
-            >
-              <p className="font-display text-sm font-bold text-amber-300 sm:text-base">
-                {animal.failureTitle}
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-white/95 sm:text-sm">
-                {animal.failureMessage}
-              </p>
-            </div>
-
-            <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2">
-              <button
-                type="button"
-                onClick={onRetry}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-amber-500 px-5 text-xs font-bold text-amber-950 shadow-md hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 transition-colors whitespace-nowrap cursor-pointer sm:text-sm"
-              >
-                <RotateCcw className="h-4 w-4" />
-                重新挑战
-              </button>
-              <button
-                type="button"
-                onClick={onBackToSelect}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-emerald-900/15 bg-[#fffdf7]/95 px-4 text-xs font-bold text-emerald-950 shadow-md hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 transition-colors whitespace-nowrap cursor-pointer sm:text-sm"
-              >
-                返回动物园地图
-              </button>
-            </div>
           </div>
         )}
       </div>

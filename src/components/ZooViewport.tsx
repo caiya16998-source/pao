@@ -1,62 +1,88 @@
-import { useEffect, useRef, useState } from 'react';
-import { ZooSceneController, type SceneMode } from '../three/ZooSceneController';
+import { useEffect, useRef } from 'react';
+import { type AnimalId, type CharacterId } from '../data/gameConfig';
+import { SCENE_BACKDROPS } from '../data/sceneBackdrops';
+import { Stage25DEngine, type SceneMode } from '../engine25d/Stage25DEngine';
 
 interface ZooViewportProps {
   mode: SceneMode;
+  character: CharacterId;
   resetSignal: number;
 }
 
-export function ZooViewport({ mode, resetSignal }: ZooViewportProps) {
-  const mountRef = useRef<HTMLDivElement | null>(null);
-  const controllerRef = useRef<ZooSceneController | null>(null);
-  const [webglError, setWebglError] = useState(false);
+export function ZooViewport({ mode, character, resetSignal }: ZooViewportProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const backdropLayerRef = useRef<HTMLDivElement | null>(null);
+  const engineRef = useRef<Stage25DEngine | null>(null);
 
-  // Mount WebGL renderer exactly once
+  const activeAnimal: AnimalId =
+    mode.kind === 'intro' || mode.kind === 'select' ? 'horse' : mode.animal;
+  const isPlayScene = mode.kind !== 'intro' && mode.kind !== 'select';
+  const activeBackdrop = SCENE_BACKDROPS[activeAnimal];
+
+  // Mount 2.5D Canvas Sprite Animation Engine exactly once
   useEffect(() => {
-    const el = mountRef.current;
-    if (!el) return;
-    try {
-      const controller = new ZooSceneController(el);
-      controllerRef.current = controller;
-      setWebglError(false);
-      return () => {
-        controller.dispose();
-        controllerRef.current = null;
-      };
-    } catch {
-      setWebglError(true);
-      return undefined;
-    }
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const engine = new Stage25DEngine(canvas, (offsetXPercent, scale) => {
+      const layer = backdropLayerRef.current;
+      if (!layer) return;
+      layer.style.transform = `translate3d(${offsetXPercent.toFixed(2)}%, 0, 0) scale(${scale.toFixed(4)})`;
+    });
+    engineRef.current = engine;
+
+    return () => {
+      engine.dispose();
+      engineRef.current = null;
+    };
   }, []);
 
   useEffect(() => {
-    controllerRef.current?.setMode(mode);
+    engineRef.current?.setMode(mode);
   }, [mode]);
 
   useEffect(() => {
+    engineRef.current?.setCharacter(character);
+  }, [character]);
+
+  useEffect(() => {
     if (resetSignal > 0) {
-      controllerRef.current?.resetAnimalProps();
+      engineRef.current?.resetAnimalProps();
     }
   }, [resetSignal]);
 
-  if (webglError) {
-    return (
-      <div className="fixed inset-0 flex items-center justify-center bg-gradient-to-b from-sky-200 via-emerald-100 to-emerald-200 p-6">
-        <div className="max-w-md rounded-2xl border border-emerald-900/15 bg-[#fffdf7] p-6 text-center shadow-lg">
+  return (
+    <div className="fixed inset-0 h-full w-full overflow-hidden bg-sky-200" aria-hidden="true">
+      {/* Mount ONLY the active zone's lightweight WebP backdrop to cut VRAM & network usage by 87% */}
+      {isPlayScene && (
+        <div
+          ref={backdropLayerRef}
+          className="pointer-events-none absolute inset-0 overflow-hidden will-change-transform transition-transform duration-150 ease-out"
+        >
           <img
-            src="/assets/aistudio/_________0dea077a.png"
-            alt="泡泡的萌宠动物园"
+            key={activeAnimal}
+            src={activeBackdrop.src}
+            alt={activeBackdrop.alt}
+            decoding="async"
             referrerPolicy="no-referrer"
-            className="mx-auto mb-4 h-44 w-full rounded-xl object-cover"
+            className={`absolute inset-0 h-full w-full object-cover ${activeBackdrop.positionClass}`}
           />
-          <h2 className="font-display text-xl font-bold text-emerald-950">泡泡的萌宠动物园</h2>
-          <p className="mt-2 text-sm text-emerald-900/75">
-            当前浏览器暂不支持 3D WebGL 画面，您仍可通过下方互动按钮体验完整玩法。
-          </p>
-        </div>
-      </div>
-    );
-  }
 
-  return <div ref={mountRef} className="fixed inset-0 h-full w-full overflow-hidden" aria-hidden="true" />;
+          {/* Subtle Warm Sunlit Depth Veil for Seamless Character-to-Backdrop Color Fusion */}
+          <div
+            className={`absolute inset-0 ${
+              activeAnimal === 'whale' || activeAnimal === 'dolphin'
+                ? 'bg-gradient-to-b from-cyan-100/10 via-transparent to-sky-900/18'
+                : activeAnimal === 'bear' || activeAnimal === 'wolf'
+                  ? 'bg-gradient-to-b from-sky-100/10 via-transparent to-blue-950/12'
+                  : 'bg-gradient-to-b from-amber-100/12 via-transparent to-emerald-950/14'
+            }`}
+          />
+        </div>
+      )}
+
+      {/* High-DPI 2.5D Pseudo-3D Character Standee, Contact Shadow & Particle Stage */}
+      <canvas ref={canvasRef} className="relative z-10 block h-full w-full" />
+    </div>
+  );
 }

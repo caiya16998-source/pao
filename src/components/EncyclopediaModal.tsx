@@ -1,16 +1,40 @@
-import { Award, CheckCircle2, Lock, X } from 'lucide-react';
+import { Award, CheckCircle2, Lock, Sparkles, Trophy, X } from 'lucide-react';
 import { useState } from 'react';
-import { ANIMAL_LIST, BUBBLE_GALLERY_PHOTOS } from '../data/gameConfig';
-import { type ZooProgress } from '../data/storage';
+import {
+  ANIMAL_LIST,
+  CHARACTERS,
+  localizeCharacterCopy,
+  type CharacterId,
+} from '../data/gameConfig';
+import {
+  getAnimalPreviewImage,
+  getGalleryPhotos,
+  GRAND_FINALE_REWARD_IMAGE,
+} from '../data/mediaAssets';
+import { getCharacterUnlockedCount, type ZooProgress } from '../data/storage';
 
 interface EncyclopediaModalProps {
   open: boolean;
+  characterId: CharacterId;
   progress: ZooProgress;
+  bothCleared: boolean;
+  onOpenGrandFinale: () => void;
   onClose: () => void;
 }
 
-export function EncyclopediaModal({ open, progress, onClose }: EncyclopediaModalProps) {
+export function EncyclopediaModal({
+  open,
+  characterId,
+  progress,
+  bothCleared,
+  onOpenGrandFinale,
+  onClose,
+}: EncyclopediaModalProps) {
   const [tab, setTab] = useState<'animals' | 'gallery'>('animals');
+  const hero = CHARACTERS[characterId];
+  const galleryPhotos = getGalleryPhotos(characterId);
+  const characterUnlocks = progress.unlockedByCharacter[characterId];
+  const characterUnlockedCount = getCharacterUnlockedCount(progress, characterId);
 
   if (!open) return null;
 
@@ -25,9 +49,10 @@ export function EncyclopediaModal({ open, progress, onClose }: EncyclopediaModal
         {/* Header */}
         <div className="flex items-center justify-between border-b border-emerald-900/10 px-6 py-4">
           <div>
-            <h2 className="font-display text-xl font-bold text-emerald-950">泡泡的萌宠图鉴</h2>
+            <h2 className="font-display text-xl font-bold text-emerald-950">{hero.name}的萌宠图鉴</h2>
             <p className="text-xs text-emerald-900/65">
-              已结交好朋友：{Object.values(progress.unlockedAnimals).filter(Boolean).length} / {ANIMAL_LIST.length}
+              {hero.name}已结交好朋友：{characterUnlockedCount} / {ANIMAL_LIST.length}
+              {bothCleared ? ' · 双主角已完美通关！' : ''}
             </p>
           </div>
           <button
@@ -62,7 +87,7 @@ export function EncyclopediaModal({ open, progress, onClose }: EncyclopediaModal
                 : 'text-emerald-900/75 hover:bg-emerald-100'
             }`}
           >
-            泡泡动物园相册
+            {hero.name}动物园相册
           </button>
         </div>
 
@@ -71,7 +96,7 @@ export function EncyclopediaModal({ open, progress, onClose }: EncyclopediaModal
           {tab === 'animals' ? (
             <div className="space-y-6">
               {ANIMAL_LIST.map((animal) => {
-                const unlocked = progress.unlockedAnimals[animal.id];
+                const unlocked = characterUnlocks[animal.id];
                 const successes = progress.successes[animal.id] ?? 0;
 
                 return (
@@ -81,8 +106,10 @@ export function EncyclopediaModal({ open, progress, onClose }: EncyclopediaModal
                   >
                     <div className="flex flex-col gap-4 sm:flex-row">
                       <img
-                        src={animal.previewImage}
+                        src={getAnimalPreviewImage(animal.id, characterId)}
                         alt={animal.name}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="h-36 w-full shrink-0 rounded-xl object-cover sm:w-48"
                       />
@@ -127,8 +154,11 @@ export function EncyclopediaModal({ open, progress, onClose }: EncyclopediaModal
                             互动小秘诀：
                           </span>{' '}
                           {unlocked
-                            ? animal.encyclopedia.friendshipTip
-                            : '在乐园中按正确顺序完成 3 个互动动作，即可解锁泡泡的专属互动秘诀！'}
+                            ? localizeCharacterCopy(animal.encyclopedia.friendshipTip, characterId)
+                            : localizeCharacterCopy(
+                                '在乐园中按正确顺序完成 3 个互动动作，即可解锁泡泡的专属互动秘诀！',
+                                characterId,
+                              )}
                         </div>
                       </div>
                     </div>
@@ -137,24 +167,60 @@ export function EncyclopediaModal({ open, progress, onClose }: EncyclopediaModal
               })}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {BUBBLE_GALLERY_PHOTOS.map((photo) => (
-                <figure
-                  key={photo.id}
-                  className="overflow-hidden rounded-2xl border border-emerald-900/12 bg-white shadow-sm"
+            <div className="space-y-4">
+              {bothCleared && (
+                <button
+                  type="button"
+                  onClick={onOpenGrandFinale}
+                  className="group block w-full overflow-hidden rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-amber-50 via-[#fffdf7] to-rose-50 text-left shadow-md transition-transform hover:scale-[1.01] cursor-pointer"
                 >
-                  <img
-                    src={photo.src}
-                    alt={photo.title}
-                    referrerPolicy="no-referrer"
-                    className="h-44 w-full object-cover"
-                  />
-                  <figcaption className="p-3.5">
-                    <div className="font-display text-sm font-bold text-emerald-950">{photo.title}</div>
-                    <p className="mt-0.5 text-xs text-emerald-900/70">{photo.caption}</p>
-                  </figcaption>
-                </figure>
-              ))}
+                  <div className="flex flex-col sm:flex-row">
+                    <img
+                      src={GRAND_FINALE_REWARD_IMAGE}
+                      alt="双主角完美通关动物园大合影"
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="h-44 w-full shrink-0 object-cover sm:w-64"
+                    />
+                    <div className="flex flex-1 flex-col justify-center p-4">
+                      <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700">
+                        <Trophy className="h-4 w-4 text-amber-500" />
+                        <span>双主角完美通关 · 终极奖励</span>
+                        <Sparkles className="h-3.5 w-3.5 text-rose-500" />
+                      </div>
+                      <h3 className="font-display mt-1 text-base font-bold text-emerald-950 sm:text-lg">
+                        泡泡与郎朗 · 动物园大合影
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-emerald-900/75">
+                        点击全屏欣赏泡泡、郎朗与全部 8 位萌宠伙伴的完美通关纪念大合影！
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              )}
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {galleryPhotos.map((photo) => (
+                  <figure
+                    key={photo.id}
+                    className="overflow-hidden rounded-2xl border border-emerald-900/12 bg-white shadow-sm"
+                  >
+                    <img
+                      src={photo.src}
+                      alt={photo.title}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="h-44 w-full object-cover"
+                    />
+                    <figcaption className="p-3.5">
+                      <div className="font-display text-sm font-bold text-emerald-950">{photo.title}</div>
+                      <p className="mt-0.5 text-xs text-emerald-900/70">{photo.caption}</p>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
             </div>
           )}
         </div>

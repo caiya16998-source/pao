@@ -88,6 +88,65 @@ export function evaluateSequence(
   };
 }
 
+export interface EmotionStepResult {
+  isCorrect: boolean;
+  previousMood: number;
+  nextMood: number;
+  maxMood: number;
+  status: JudgmentStatus;
+  scene: SuccessSceneId | null;
+}
+
+/**
+ * Evaluates a single interactive action against the animal's emotion meter:
+ * - If the action matches the expected step at `currentMood`, emotion increases by 1.
+ * - Otherwise, emotion decreases by 1 (clamped to 0).
+ * - Reaching `maxMood` (full bar) triggers interaction success and photo capture!
+ */
+export function evaluateEmotionStep(
+  currentMood: number,
+  actionId: ActionId,
+  animal: AnimalConfig,
+): EmotionStepResult {
+  const maxMood = animal.correctSequence.length;
+  const clampedMood = Math.max(0, Math.min(currentMood, maxMood));
+
+  if (clampedMood >= maxMood) {
+    return {
+      isCorrect: true,
+      previousMood: maxMood,
+      nextMood: maxMood,
+      maxMood,
+      status: 'success',
+      scene: animal.successScene,
+    };
+  }
+
+  const expectedAction = animal.correctSequence[clampedMood];
+  if (actionId === expectedAction) {
+    const nextMood = Math.min(maxMood, clampedMood + 1);
+    const isFull = nextMood >= maxMood;
+    return {
+      isCorrect: true,
+      previousMood: clampedMood,
+      nextMood,
+      maxMood,
+      status: isFull ? 'success' : 'pending',
+      scene: isFull ? animal.successScene : null,
+    };
+  }
+
+  const nextMood = Math.max(0, clampedMood - 1);
+  return {
+    isCorrect: false,
+    previousMood: clampedMood,
+    nextMood,
+    maxMood,
+    status: 'pending',
+    scene: null,
+  };
+}
+
 /**
  * Clears the previous action sequence when starting a fresh challenge.
  */
